@@ -140,6 +140,13 @@ const relWords: Record<Locale, RelWords> = {
     units: { minute: ["Minute", "Minuten"], hour: ["Stunde", "Stunden"], day: ["Tag", "Tagen"] },
     days: { [-2]: "vorgestern", [-1]: "gestern", 1: "morgen", 2: "übermorgen" },
   },
+  fr: {
+    now: "à l’instant",
+    past: (n, u) => `il y a ${n} ${u}`,
+    future: (n, u) => `dans ${n} ${u}`,
+    units: { minute: ["minute", "minutes"], hour: ["heure", "heures"], day: ["jour", "jours"] },
+    days: { [-2]: "avant-hier", [-1]: "hier", 1: "demain", 2: "après-demain" },
+  },
 };
 
 function formatRelativeUnit(value: number, unit: RelUnit | "second", locale: Locale): string {
@@ -185,7 +192,7 @@ export function installWindowOverrunSeconds(policy: string): string | undefined 
   return /^install window overran: (\d+)s$/.exec(policy)?.[1];
 }
 
-const listAnd: Record<Locale, string> = { en: "and", da: "og", sv: "och", nb: "og", de: "und" };
+const listAnd: Record<Locale, string> = { en: "and", da: "og", sv: "och", nb: "og", de: "und", fr: "et" };
 
 /** "a, b and c". Falls back to the same text where Intl.ListFormat is missing (Hermes). */
 export function formatList(items: string[], locale: Locale): string {
@@ -249,7 +256,12 @@ export function formatAccountTypes(types: string[], locale: Locale): string {
     if (type === "com.oneplus" || type.startsWith("com.oneplus.")) return "OnePlus";
     if (type === "com.samsung.android.account" || type === "com.osp.app.signin") return "Samsung";
     if (type === "com.xiaomi") return "Xiaomi";
-    return locale === "da" ? "Anden konto" : "Other account";
+    if (locale === "da") return "Anden konto";
+    if (locale === "fr") return "Autre compte";
+    if (locale === "de") return "Anderes Konto";
+    if (locale === "sv") return "Annat konto";
+    if (locale === "nb") return "Annen konto";
+    return "Other account";
   });
   return formatList([...new Set(labels)], locale);
 }
