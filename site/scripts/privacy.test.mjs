@@ -9,11 +9,12 @@ import { fileURLToPath } from "node:url";
 import en from "../content/en.mjs";
 import da from "../content/da.mjs";
 import de from "../content/de.mjs";
+import fr from "../content/fr.mjs";
 import nb from "../content/nb.mjs";
 import sv from "../content/sv.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const LANGS = { en, da, de, nb, sv };
+const LANGS = { en, da, de, nb, sv, fr };
 
 /** The parent app's label for a key in one language, read from its i18n file. */
 function appLabel(lang, key) {

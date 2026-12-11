@@ -7,10 +7,11 @@ import { terms } from "../content/terms.mjs";
 import en from "../content/en.mjs";
 import da from "../content/da.mjs";
 import de from "../content/de.mjs";
+import fr from "../content/fr.mjs";
 import nb from "../content/nb.mjs";
 import sv from "../content/sv.mjs";
 
-const LANGS = { en, da, sv, nb, de };
+const LANGS = { en, da, sv, nb, de, fr };
 const ANNOUNCEMENTS = "https://github.com/plainphone/plainphone/discussions/categories/announcements";
 
 test("the terms exist in every language with the same sections", () => {
