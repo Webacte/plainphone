@@ -1,0 +1,9 @@
+<resources>
+    <string name="help_lines_title">Tu as besoin de parler à quelqu’un ?</string>
+    <string name="help_lines_intro">Ces services sont là pour t’aider. Tu peux les contacter sans demander la permission.</string>
+    <string name="help_lines_call">Appeler</string>
+    <string name="help_lines_sms">Envoyer un SMS</string>
+    <string name="help_lines_web">Ouvrir le site</string>
+    <string name="help_lines_back">Retour</string>
+    <string name="help_lines_empty">Il n’y a pas encore de lignes d’écoute listées pour ce pays.</string>
+</resources>

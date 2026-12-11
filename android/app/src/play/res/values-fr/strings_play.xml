@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="disclosure_not_now">Pas maintenant</string>
+    <string name="disclosure_read_again">Relire</string>
+
+    <string name="disclosure_guard_title">Protection Plainphone</string>
+    <string name="disclosure_guard_body">La protection voit quelle appli est ouverte. Si c’est une appli que ton parent n’a pas autorisée, ou si son temps est écoulé, la protection la ferme et explique pourquoi.\n\nPour que Plainphone reste activé, la protection lit aussi le texte de certaines pages de réglages Android. Ce texte reste sur le téléphone.\n\nTon parent peut voir quelles applis sont sur le téléphone et combien de minutes tu as utilisées dans les applis avec une limite de temps.</string>
+    <string name="disclosure_guard_agree">Accepter et continuer</string>
+    <string name="disclosure_guard_declined">Sans la protection, Plainphone ne peut pas fermer les applis que ton parent n’a pas autorisées. La configuration attend ici jusqu’à ce que tu sois prêt·e.</string>
+
+    <string name="disclosure_location_title">Position pour Localiser</string>
+    <string name="disclosure_location_body">Plainphone utilise des données de localisation pour que Localiser, « Ça va ? » et le bouton SOS fonctionnent, même si l’appli est fermée ou non utilisée.\n\nChaque fois que ton parent demande où est le téléphone, tu vois un avis. Ton parent peut aussi partager la position toutes les 5 minutes pendant une durée choisie, au maximum une semaine ; un avis reste alors visible tout le temps. Seule la dernière position est enregistrée.</string>
+    <string name="disclosure_location_agree">Autoriser la position</string>
+
+    <string name="monitoring_channel">Plainphone est activé</string>
+    <string name="monitoring_title">Plainphone est activé</string>
+    <string name="monitoring_body">Les règles de tes parents s’appliquent sur ce téléphone. Appuie pour voir ce qu’ils peuvent voir.</string>
+</resources>
