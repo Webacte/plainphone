@@ -1004,7 +1004,7 @@ components:
         change: { $ref: "#/components/schemas/PendingChange" }
 
     PhoneLanguage:
-      enum: [da, en, sv, nb, de, null]
+      enum: [da, en, sv, nb, de, fr, null]
       description: Plainphone UI language. Null follows the system.
     MoveSource:
       type: object
@@ -3983,7 +3983,7 @@ paths:
               required: [email]
               properties:
                 email: { type: string, format: email }
-                locale: { enum: [en, da, sv, nb, de] }
+                locale: { enum: [en, da, sv, nb, de, fr] }
                 client:
                   enum: [web, native]
                   default: web
@@ -4034,7 +4034,7 @@ paths:
               properties:
                 email: { type: string, format: email }
                 code: { type: string, maxLength: 200 }
-                locale: { enum: [en, da, sv, nb, de] }
+                locale: { enum: [en, da, sv, nb, de, fr] }
                 client:
                   enum: [web, native]
                   default: web
@@ -4098,7 +4098,7 @@ paths:
               required: [token]
               properties:
                 token: { type: string }
-                locale: { enum: [en, da, sv, nb, de] }
+                locale: { enum: [en, da, sv, nb, de, fr] }
                 client:
                   enum: [web, native]
                   default: web
@@ -4149,7 +4149,7 @@ paths:
             schema:
               type: object
               properties:
-                locale: { enum: [en, da, sv, nb, de] }
+                locale: { enum: [en, da, sv, nb, de, fr] }
       responses:
         "204": { description: "Saved" }
     delete:
@@ -4537,7 +4537,7 @@ paths:
               required: [email]
               properties:
                 email: { type: string, format: email }
-                locale: { enum: [en, da, sv, nb, de] }
+                locale: { enum: [en, da, sv, nb, de, fr] }
       responses:
         "201": { description: "Invited" }
         "429":
