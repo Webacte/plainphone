@@ -243,16 +243,6 @@
     <string name="blocked_protection_title">Ce réglage est verrouillé</string>
     <string name="blocked_protection_body">Utilise le code PIN du parent pour modifier ce réglage.</string>
     <string name="blocked_ok">Retour au début</string>
-    <string name="blocked_reach_parent">Appeler ou écrire à un parent</string>
-    <string name="blocked_other_title">Ce n’est pas disponible pour le moment</string>
-    <string name="blocked_other_body">Retourne à l’écran d’accueil. Tu peux toujours appeler ou écrire à un parent.</string>
-    <string name="dialer_call_parent">Appeler un parent</string>
-    <string name="action_call_plain">Appeler</string>
-    <string name="action_delete_digit">Effacer le dernier chiffre</string>
-    <string name="message_retry">Écrire à nouveau</string>
-    <string name="maintenance_state_locked">Le téléphone est verrouillé.</string>
-    <string name="maintenance_state_lifted">Le verrouillage est levé jusqu’à %1$s.</string>
-    <string name="maintenance_lock_now">Verrouiller le téléphone maintenant</string>
     <string name="blocked_enter_pin">Saisir le PIN</string>
     <string name="today_title">Aujourd’hui</string>
     <string name="today_no_limits">Pas de limites de temps aujourd’hui.</string>

@@ -9,7 +9,7 @@ backup and DNS docs. Fill secrets locally; never commit `.env`.
 |---|---|
 | `Caddyfile.example` | HTTPS reverse proxy (Let's Encrypt) in front of the app |
 | `compose.override.example.yaml` | Optional Compose extras (Caddy, bind ports, backup hints) |
-| `.env.production.example` | Production-oriented env template derived from `.env.example` |
+| `env.production.example` | Production-oriented env template derived from `.env.example` |
 | `UPDATE.md` | How to pull upstream Plainphone and redeploy |
 | `../redmi-note-11-lab.md` | Lab notes for Strong/Light on a Redmi Note 11 (no wipe until approved) |
 
@@ -21,7 +21,7 @@ Official references: [docs/self-hosting.md](../../docs/self-hosting.md),
 ## Checklist before go-live
 
 1. DNS A/AAAA for `app.example.org` (and optional `dns.example.org`) → your server.
-2. Copy `.env.production.example` → `/etc/plainphone/.env` (mode 0600); set strong `POSTGRES_PASSWORD`, `PUBLIC_URL=https://…`, mail, `TRUST_PROXY=true`.
+2. Copy `env.production.example` → `/etc/plainphone/.env` (mode 0600); set strong `POSTGRES_PASSWORD`, `PUBLIC_URL=https://…`, mail, `TRUST_PROXY=true`.
 3. Generate VAPID keys if you want web push; configure FCM/APNs/ntfy per push-setup.
 4. Prefer `DNS_PROVIDER=http` with the `dns/` stack for real filters; `mock` only for dry runs.
 5. Put Caddy (or Traefik) in front; do **not** publish 8080 publicly.
