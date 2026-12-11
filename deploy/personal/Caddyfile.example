@@ -1,0 +1,20 @@
+# Example Caddyfile for a personal Plainphone host.
+# Point DNS at this machine, then: caddy run --config Caddyfile
+
+app.example.org {
+	encode gzip
+	reverse_proxy 127.0.0.1:8080 {
+		# Live updates (SSE): no buffering
+		flush_interval -1
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+}
+
+# Optional: DNS admin UI / DoT front — follow docs/self-hosting-dns.md
+# dns.example.org {
+# 	reverse_proxy 127.0.0.1:3000
+# }

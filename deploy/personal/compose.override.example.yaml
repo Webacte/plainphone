@@ -1,0 +1,26 @@
+# Optional override beside compose.yaml.
+# Usage: docker compose -f compose.yaml -f deploy/personal/compose.override.example.yaml --env-file /etc/plainphone/.env up -d
+
+services:
+  app:
+    ports:
+      # Only localhost: Caddy terminates TLS publicly
+      - "127.0.0.1:8080:8080"
+    environment:
+      TRUST_PROXY: "true"
+
+  # Uncomment if you run Caddy in Compose instead of on the host
+  # caddy:
+  #   image: caddy:2
+  #   restart: unless-stopped
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./deploy/personal/Caddyfile.example:/etc/caddy/Caddyfile:ro
+  #     - caddy_data:/data
+  #     - caddy_config:/config
+
+# volumes:
+#   caddy_data:
+#   caddy_config:
