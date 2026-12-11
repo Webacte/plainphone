@@ -7,7 +7,8 @@ HyperOS · Android 13 · **no factory reset / no OEM unlock without explicit app
 - PC: Node 24, JDK 21, Android SDK (`platforms;android-37.0`, `build-tools;36.1.0`), `adb`
 - Docker Postgres for API (this lab used host port **5434** when 5432 was busy)
 - Same Wi-Fi as the phone; router client isolation off
-- Debug APK: `android/app/build/outputs/apk/github/debug/app-github-debug.apk` (cleartext HTTP allowed)
+- Debug APK (with French `values-fr`): `android/app/build/outputs/apk/github/debug/app-github-debug.apk` (cleartext HTTP allowed)
+- Rebuild after translation changes: `cd android && gradlew :app:assembleGithubDebug`
 
 ## Useful ADB (non-destructive)
 
