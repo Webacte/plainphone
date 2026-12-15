@@ -1,0 +1,262 @@
+{
+  "country": "fr",
+  "name": {
+    "en": "France",
+    "da": "Frankrig",
+    "fr": "France",
+    "sv": "Frankrike",
+    "nb": "Frankrike",
+    "de": "Frankreich"
+  },
+  "verifiedAt": "2026-12-15",
+  "categories": [
+    {
+      "id": "bank",
+      "name": {
+        "en": "Banking and payments",
+        "da": "Bank og betaling",
+        "fr": "Banque et paiements",
+        "sv": "Bank och betalningar",
+        "nb": "Bank og betaling",
+        "de": "Bank und Zahlungen"
+      }
+    },
+    {
+      "id": "public",
+      "name": {
+        "en": "Public services",
+        "da": "Offentlige tjenester",
+        "fr": "Services publics",
+        "sv": "Offentliga tjänster",
+        "nb": "Offentlige tjenester",
+        "de": "Öffentliche Dienste"
+      }
+    },
+    {
+      "id": "transport",
+      "name": {
+        "en": "Transport",
+        "da": "Transport",
+        "fr": "Transports",
+        "sv": "Transport",
+        "nb": "Transport",
+        "de": "Verkehr"
+      }
+    },
+    {
+      "id": "school",
+      "name": {
+        "en": "School",
+        "da": "Skole",
+        "fr": "École",
+        "sv": "Skola",
+        "nb": "Skole",
+        "de": "Schule"
+      }
+    },
+    {
+      "id": "music",
+      "name": {
+        "en": "Music and audio",
+        "da": "Musik og lyd",
+        "fr": "Musique et audio",
+        "sv": "Musik och ljud",
+        "nb": "Musikk og lyd",
+        "de": "Musik und Audio"
+      }
+    },
+    {
+      "id": "everyday",
+      "name": {
+        "en": "Everyday",
+        "da": "Hverdag",
+        "fr": "Quotidien",
+        "sv": "Vardag",
+        "nb": "Hverdag",
+        "de": "Alltag"
+      }
+    }
+  ],
+  "apps": [
+    {
+      "packageName": "com.boursorama.android.clients",
+      "name": "Boursorama Banque",
+      "category": "bank",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.boursorama.android.clients",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Boursorama Banque"
+    },
+    {
+      "packageName": "fr.banquepopulaire.cyberplus",
+      "name": "Banque Populaire",
+      "category": "bank",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=fr.banquepopulaire.cyberplus",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Banque Populaire"
+    },
+    {
+      "packageName": "com.caisseepargne.android.mobilebanking",
+      "name": "Caisse d'Epargne",
+      "category": "bank",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.caisseepargne.android.mobilebanking",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Caisse d'Epargne"
+    },
+    {
+      "packageName": "fr.creditagricole.androidapp",
+      "name": "Crédit Agricole",
+      "category": "bank",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=fr.creditagricole.androidapp",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Ma Banque"
+    },
+    {
+      "packageName": "com.paypal.android.p2pmobile",
+      "name": "PayPal",
+      "category": "bank",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.paypal.android.p2pmobile",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "PayPal - Send, Shop, Manage"
+    },
+    {
+      "packageName": "fr.gouv.franceidentite",
+      "name": "France Identité",
+      "category": "public",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=fr.gouv.franceidentite",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "France Identité"
+    },
+    {
+      "packageName": "com.vsct.vsc.mobile.horaireetresa.android",
+      "name": "SNCF Connect",
+      "category": "transport",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.vsct.vsc.mobile.horaireetresa.android",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "SNCF Connect: Trains & trajets"
+    },
+    {
+      "packageName": "com.citymapper.app.release",
+      "name": "Citymapper",
+      "category": "transport",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.citymapper.app.release",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Citymapper: All Live Transit"
+    },
+    {
+      "packageName": "com.IndexEducation.Pronote",
+      "name": "PRONOTE",
+      "category": "school",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.IndexEducation.Pronote",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "PRONOTE"
+    },
+    {
+      "packageName": "com.ecoledirecte.edmobile",
+      "name": "ÉcoleDirecte",
+      "category": "school",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.ecoledirecte.edmobile",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Mon EcoleDirecte"
+    },
+    {
+      "packageName": "com.amazon.mp3",
+      "name": "Amazon Music",
+      "category": "music",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.amazon.mp3",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Amazon Music: Songs & Podcasts"
+    },
+    {
+      "packageName": "deezer.android.app",
+      "name": "Deezer",
+      "category": "music",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=deezer.android.app",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Deezer: Music & Podcast Player"
+    },
+    {
+      "packageName": "com.spotify.music",
+      "name": "Spotify",
+      "category": "music",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.spotify.music",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Spotify: Music and Podcasts"
+    },
+    {
+      "packageName": "com.google.android.apps.maps",
+      "name": "Google Maps",
+      "category": "everyday",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.google.android.apps.maps",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Google Maps"
+    },
+    {
+      "packageName": "app.organicmaps",
+      "name": "Organic Maps",
+      "category": "everyday",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=app.organicmaps",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Organic Maps・Offline Map & GPS"
+    },
+    {
+      "packageName": "fr.meteo",
+      "name": "Météo-France",
+      "category": "everyday",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=fr.meteo",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "Météo-France"
+    },
+    {
+      "packageName": "com.whatsapp",
+      "name": "WhatsApp",
+      "category": "everyday",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.whatsapp",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "WhatsApp"
+    },
+    {
+      "packageName": "fr.laposte.lapostemobile",
+      "name": "La Poste",
+      "category": "everyday",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=fr.laposte.lapostemobile",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "La Poste"
+    },
+    {
+      "packageName": "fr.leboncoin",
+      "name": "Leboncoin",
+      "category": "everyday",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=fr.leboncoin",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "leboncoin"
+    },
+    {
+      "packageName": "fr.francetv.pluzz",
+      "name": "france.tv",
+      "category": "everyday",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=fr.francetv.pluzz",
+      "verifiedAt": "2026-12-15",
+      "playTitle": "france•tv : direct et replay"
+    }
+  ]
+}
