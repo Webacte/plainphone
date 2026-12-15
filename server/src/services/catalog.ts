@@ -8,7 +8,15 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { packageName } from "../lib/validation.js";
 
-const localized = z.object({ en: z.string().min(1).max(80), da: z.string().min(1).max(80) });
+/** English and Danish are required (original catalogs). Other dashboard locales are optional. */
+const localized = z.object({
+  en: z.string().min(1).max(80),
+  da: z.string().min(1).max(80),
+  fr: z.string().min(1).max(80).optional(),
+  sv: z.string().min(1).max(80).optional(),
+  nb: z.string().min(1).max(80).optional(),
+  de: z.string().min(1).max(80).optional(),
+});
 const isoDate = z.iso.date();
 
 export const PLAY_URL = "https://play.google.com/store/apps/details?id=";
@@ -76,9 +84,32 @@ export function getCatalog(country: string): Catalog | undefined {
   return CATALOGS.get(country)?.catalog;
 }
 
-/** The catalog a phone gets. Until a parent picks a country, a Danish time zone means Denmark. */
-export function phoneCountry(timezone: string): string | null {
-  return timezone === "Europe/Copenhagen" && CATALOGS.has("dk") ? "dk" : null;
+/**
+ * Time zone → catalog country when the parent has not picked one yet.
+ * Kept short on purpose: parents set `catalogCountry` once a second country exists
+ * (docs/app-catalog.md).
+ */
+export const TIMEZONE_CATALOG_COUNTRY: Record<string, string> = {
+  "Europe/Copenhagen": "dk",
+  "Europe/Paris": "fr",
+};
+
+export type PhoneCatalogRef = { timezone: string; catalogCountry?: string | null };
+
+/**
+ * The catalog a phone gets. A parent-set `catalogCountry` wins; otherwise a known
+ * time zone (Copenhagen → dk, Paris → fr). Unknown zones get no catalog.
+ */
+export function phoneCountry(phone: PhoneCatalogRef | string): string | null {
+  // Older call sites passed the time zone string alone.
+  if (typeof phone === "string") {
+    const fromTz = TIMEZONE_CATALOG_COUNTRY[phone];
+    return fromTz && CATALOGS.has(fromTz) ? fromTz : null;
+  }
+  const chosen = phone.catalogCountry?.trim().toLowerCase();
+  if (chosen && CATALOGS.has(chosen)) return chosen;
+  const fromTz = TIMEZONE_CATALOG_COUNTRY[phone.timezone];
+  return fromTz && CATALOGS.has(fromTz) ? fromTz : null;
 }
 
 /** Apps allowed from the start when a phone reports them: catalog entries with `starter: true`. */

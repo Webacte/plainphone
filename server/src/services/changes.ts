@@ -320,7 +320,7 @@ async function validateOp(db: DbLike, phone: Phone, op: Op) {
       return;
     }
     case "catalog.add": {
-      const country = phoneCountry(phone.timezone);
+      const country = phoneCountry(phone);
       const entry = country ? getCatalog(country)?.apps.find((a) => a.packageName === op.packageName) : undefined;
       if (!entry) throw new ChangeError(404, "this app is not in the catalog for this phone");
       return;

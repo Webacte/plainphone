@@ -68,6 +68,7 @@ import { parentIosSelectionRoutes } from "./ios-selection.js";
 import { IOS_PAIRING_NOT_YET } from "../lib/ios.js";
 import { createPhone, loadPhoneSettings, nextRulesRevision, phoneSummaries, phoneSummary, wakePhone } from "../services/phones.js";
 import { mountServerMoveRoutes } from "./server-move.js";
+import { CATALOGS } from "../services/catalog.js";
 import { phoneCatalogRoutes } from "./catalog.js";
 import { DEVICE_PREFIX } from "./device.js";
 import { limitRoutes } from "./limits.js";
@@ -820,6 +821,8 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
         language: v.phoneLanguage.optional(),
         lockSystemLanguage: z.boolean().optional(),
         timezone: z.string().min(1).max(64).optional(),
+        /** App catalog country (ISO 3166 two-letter). Null clears to the time-zone default. */
+        catalogCountry: z.union([z.string().regex(/^[a-z]{2}$/), z.null()]).optional(),
         /** Hours of silence before the parents are told; null = server default, 0 = never. */
         offlineAlertHours: z.number().int().min(0).max(168).nullable().optional(),
         changeReceiptsEnabled: z.boolean().optional(),
@@ -837,6 +840,9 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
       || appUpdatesEnabled !== undefined;
     if (input.timezone !== undefined && input.timezone !== "UTC" && !Intl.supportedValuesOf("timeZone").includes(input.timezone)) {
       return c.json({ error: "unknown time zone" }, 400);
+    }
+    if (input.catalogCountry !== undefined && input.catalogCountry !== null && !CATALOGS.has(input.catalogCountry)) {
+      return c.json({ error: "no catalog for this country" }, 400);
     }
     if (input.modesEnabled !== undefined) {
       // Child phones only; turning modes on the first time makes them (docs/modes.md).
@@ -868,6 +874,7 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
       ...(input.language !== undefined ? { language: input.language } : {}),
       ...(input.lockSystemLanguage !== undefined ? { lockSystemLanguage: input.lockSystemLanguage } : {}),
       ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
+      ...(input.catalogCountry !== undefined ? { catalogCountry: input.catalogCountry } : {}),
       ...(input.offlineAlertHours !== undefined ? { offlineAlertHours: input.offlineAlertHours } : {}),
     };
     if (Object.keys(fields).length) {

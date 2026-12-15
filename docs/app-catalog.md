@@ -33,9 +33,9 @@ when one is wrong. The files are public: `GET /api/catalog` lists the countries 
 ```json
 {
   "country": "dk",
-  "name": { "en": "Denmark", "da": "Danmark" },
+  "name": { "en": "Denmark", "da": "Danmark", "fr": "Danemark" },
   "verifiedAt": "2026-11-17",
-  "categories": [{ "id": "public", "name": { "en": "MitID and public services", "da": "MitID og det offentlige" } }],
+  "categories": [{ "id": "public", "name": { "en": "MitID and public services", "da": "MitID og det offentlige", "fr": "MitID et services publics" } }],
   "apps": [
     {
       "packageName": "dk.mitid.app.android",
@@ -49,6 +49,8 @@ when one is wrong. The files are public: `GET /api/catalog` lists the countries 
   ]
 }
 ```
+
+`name` always has `en` and `da`. Optional keys (`fr`, `sv`, `nb`, `de`) match the dashboard locales.
 
 | Field | Rule |
 |---|---|
@@ -66,8 +68,19 @@ MinUddannelse is web only.
 
 ## Which phones get which catalog
 
-For now the phone's time zone decides: `Europe/Copenhagen` gets `dk`, other phones get no
-catalog. When a second country is added, the phone will get a country setting instead.
+Each phone has an optional `catalogCountry` (ISO 3166 two-letter code). Parents can set it
+with `PATCH /api/phones/{id}` (`catalogCountry`: `"dk"`, `"fr"`, or `null` to clear).
+
+When it is unset, the server falls back to the phone's time zone:
+
+| Time zone | Catalog |
+|---|---|
+| `Europe/Copenhagen` | `dk` |
+| `Europe/Paris` | `fr` |
+| anything else | none |
+
+New phones get `catalogCountry` filled from that table at enrollment. Existing phones keep
+working through the time-zone fallback until a parent picks a country.
 
 ## Adding a country
 

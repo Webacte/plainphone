@@ -35,7 +35,7 @@ export type CatalogState = "installed-allowed" | "installed-hidden" | "requested
 export function phoneCatalogRoutes<E extends Env>(app: Hono<E>, ctx: Ctx, { requirePhone, change }: PhoneRouteHelpers<E>) {
   app.get("/phones/:pid/catalog", async (c) => {
     const phone = await requirePhone(c);
-    const country = phoneCountry(phone.timezone);
+    const country = phoneCountry(phone);
     const catalog = country ? getCatalog(country) : undefined;
     if (!catalog) return c.json({ country: null, categories: [], apps: [] });
     const rows = await ctx.db.select().from(phoneApps).where(eq(phoneApps.phoneId, phone.id));
@@ -62,7 +62,7 @@ export function phoneCatalogRoutes<E extends Env>(app: Hono<E>, ctx: Ctx, { requ
   app.post("/phones/:pid/catalog", async (c) => {
     const phone = await requirePhone(c);
     const input = await body(c, z.object({ packageName }));
-    const country = phoneCountry(phone.timezone);
+    const country = phoneCountry(phone);
     const entry = country ? getCatalog(country)?.apps.find((a) => a.packageName === input.packageName) : undefined;
     // submitChange checks again inside its transaction; this only finds the label.
     return change(c, phone, { type: "catalog.add", packageName: input.packageName, label: entry?.name ?? input.packageName });

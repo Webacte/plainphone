@@ -467,10 +467,15 @@ describe("app catalog", () => {
     const anon = new Client(h);
     const list = await anon.get("/api/catalog");
     expect(list.status).toBe(200);
-    expect(list.json).toContainEqual({ country: "dk", name: { en: "Denmark", da: "Danmark" } });
+    expect(list.json.map((c: { country: string }) => c.country).sort()).toEqual(["dk", "fr"]);
+    expect(list.json).toContainEqual(expect.objectContaining({ country: "dk", name: expect.objectContaining({ en: "Denmark", da: "Danmark" }) }));
+    expect(list.json).toContainEqual(expect.objectContaining({ country: "fr", name: expect.objectContaining({ en: "France", fr: "France" }) }));
     const dk = await anon.get("/api/catalog/dk");
     expect(dk.status).toBe(200);
     expect(dk.json).toEqual(JSON.parse(readFileSync(`${catalogDir}/dk.json`, "utf8")));
+    const fr = await anon.get("/api/catalog/fr");
+    expect(fr.status).toBe(200);
+    expect(fr.json).toEqual(JSON.parse(readFileSync(`${catalogDir}/fr.json`, "utf8")));
     expect((await anon.get("/api/catalog/xx")).status).toBe(404);
   });
 
@@ -509,9 +514,27 @@ describe("app catalog", () => {
   it("only adds apps from the phone's own country catalog", async () => {
     const { parent, phoneId } = await setup();
     expect((await parent.post(`/api/phones/${phoneId}/catalog`, { packageName: "com.zhiliaoapp.musically" })).status).toBe(404);
-    await h.ctx.db.update(phones).set({ timezone: "Europe/Berlin" }).where(eq(phones.id, phoneId));
+    await h.ctx.db.update(phones).set({ timezone: "Europe/Berlin", catalogCountry: null }).where(eq(phones.id, phoneId));
     expect((await parent.post(`/api/phones/${phoneId}/catalog`, { packageName: "dk.mitid.app.android" })).status).toBe(404);
     expect((await parent.get(`/api/phones/${phoneId}/catalog`)).json).toEqual({ country: null, categories: [], apps: [] });
+  });
+
+  it("gives a French phone the fr catalog from its time zone", async () => {
+    const { parent, phoneId } = await setup();
+    await h.ctx.db.update(phones).set({ timezone: "Europe/Paris", catalogCountry: null }).where(eq(phones.id, phoneId));
+    const r = (await parent.get(`/api/phones/${phoneId}/catalog`)).json;
+    expect(r.country).toBe("fr");
+    expect(r.apps.map((a: { packageName: string }) => a.packageName)).toContain("com.amazon.mp3");
+    expect(r.apps.map((a: { packageName: string }) => a.packageName)).toContain("com.IndexEducation.Pronote");
+    expect((await parent.post(`/api/phones/${phoneId}/catalog`, { packageName: "com.amazon.mp3" })).status).toBe(200);
+  });
+
+  it("lets a parent override the catalog country", async () => {
+    const { parent, phoneId } = await setup();
+    expect((await parent.patch(`/api/phones/${phoneId}`, { catalogCountry: "fr" })).status).toBe(200);
+    expect((await parent.get(`/api/phones/${phoneId}/catalog`)).json.country).toBe("fr");
+    expect((await parent.patch(`/api/phones/${phoneId}`, { catalogCountry: "xx" })).status).toBe(400);
+    expect((await parent.patch(`/api/phones/${phoneId}`, { catalogCountry: null })).status).toBe(200);
   });
 
   it("on a Self phone: adding waits for the key, removing applies at once", async () => {
@@ -538,6 +561,7 @@ describe("catalog files", () => {
 
   it("exist and load", () => {
     expect(files).toContain("dk.json");
+    expect(files).toContain("fr.json");
     expect(loadCatalogs().size).toBe(files.length);
   });
 

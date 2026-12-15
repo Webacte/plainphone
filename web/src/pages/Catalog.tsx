@@ -77,7 +77,7 @@ export function CatalogPage() {
                 <details key={`${g.id}-${needle ? "q" : ""}`} className="catalog-group" open={needle ? true : undefined}>
                   <summary>
                     <span className="row-main">
-                      <span className="row-title">{locale === "da" ? g.name.da : g.name.en}</span>
+                      <span className="row-title">{g.name[locale as "en" | "da" | "fr" | "sv" | "nb" | "de"] ?? g.name.en}</span>
                       <span className="row-meta">
                         {n > 0 ? t("catalog.countAdded", { n: g.apps.length, added: n }) : t("catalog.count", { n: g.apps.length })}
                       </span>

@@ -279,6 +279,11 @@ export const phones = pgTable(
     /** App categories ("social", "gambling") whose known apps are on the block list in open mode. */
     blockedAppCategories: text("blocked_app_categories").array().notNull().default(sql`'{}'::text[]`),
     timezone: text("timezone").notNull().default("Europe/Copenhagen"),
+    /**
+     * App catalog country (ISO 3166 two-letter, lowercase). Null means derive from
+     * the time zone until the parent picks one (docs/app-catalog.md).
+     */
+    catalogCountry: text("catalog_country"),
     deviceTokenHash: text("device_token_hash").unique(),
     /** Opaque id used as the DNS-over-TLS ClientID (`<dnsClientId>.dns.plainphone.org`). */
     dnsClientId: text("dns_client_id").notNull().unique(),

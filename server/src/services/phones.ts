@@ -55,8 +55,9 @@ export const LOCATION_INTERVAL_MINUTES = 5;
 /** What older phones (without `location.mode`) get as interval when the mode is not "always". */
 export const OLD_PHONE_INTERVAL_MINUTES = 24 * 60;
 
+import { STARTER_PACKS as CATALOG_STARTER_PACKS, TIMEZONE_CATALOG_COUNTRY } from "./catalog.js";
 /** Starter packs now come from the app catalog (`starter: true`). Re-exported for older imports. */
-export { STARTER_PACKS } from "./catalog.js";
+export const STARTER_PACKS = CATALOG_STARTER_PACKS;
 
 export async function createPhone(
   ctx: Ctx,
@@ -101,6 +102,7 @@ export async function createPhone(
       locationMode: input.profile === "child" ? "checkin" : "off",
       language: input.language,
       timezone: input.timezone ?? "Europe/Copenhagen",
+      catalogCountry: TIMEZONE_CATALOG_COUNTRY[input.timezone ?? "Europe/Copenhagen"] ?? null,
       pairedAt: input.deviceTokenHash ? ctx.now() : null,
       // "Faster rule updates" starts on for a new Android phone when this server can wake one
       // (docs/latency.md). Phones paired earlier keep what they had; parents can switch it off.
@@ -579,6 +581,7 @@ function summaryJson(ctx: Ctx, phone: Phone, hasLocation: boolean, openRequests:
     capabilities: capabilities(phoneTier(phone)),
     openMode: phone.openMode,
     timezone: phone.timezone,
+    catalogCountry: phone.catalogCountry,
     language: phone.language,
     lockSystemLanguage: phone.mode === "strong" && phone.profile === "child" && phone.lockSystemLanguage,
     locationEnabled: phone.locationEnabled,

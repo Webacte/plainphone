@@ -119,6 +119,8 @@ export interface Phone {
   /** Every app is allowed except the block list. Missing on old servers. */
   openMode?: boolean;
   timezone: string;
+  /** App catalog country; null uses the time-zone default. */
+  catalogCountry?: string | null;
   language?: PhoneLanguage;
   lockSystemLanguage?: boolean;
   locationEnabled: boolean;
@@ -263,7 +265,7 @@ export interface CatalogApp {
 }
 export interface PhoneCatalog {
   country: string | null;
-  categories: { id: string; name: { en: string; da: string } }[];
+  categories: { id: string; name: { en: string; da: string; fr?: string; sv?: string; nb?: string; de?: string } }[];
   apps: CatalogApp[];
 }
 export type ContactGroup = "family" | "friends" | "others";

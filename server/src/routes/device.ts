@@ -65,10 +65,9 @@ type Env = { Variables: { phone: Phone } };
 
 const deviceInfo = z.record(z.string().max(40), z.string().max(200)).refine((r) => Object.keys(r).length <= 20);
 
-function starterPack(timezone: string): Set<string> {
-  // Good enough until the parent picks a country: Danish time zone means Danish pack.
-  const country = phoneCountry(timezone);
-  return new Set(country ? STARTER_PACKS[country] : []);
+function starterPack(phone: { timezone: string; catalogCountry?: string | null }): Set<string> {
+  const country = phoneCountry(phone);
+  return new Set(country ? STARTER_PACKS[country] ?? [] : []);
 }
 
 const LIGHT_FILTER_POLICIES = new Set(["DNS filter (VPN)", "private DNS not pointing elsewhere"]);
@@ -605,7 +604,7 @@ export function deviceRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
           .max(1000),
       }),
     );
-    const pack = starterPack(phone.timezone);
+    const pack = starterPack(phone);
     await ctx.db.transaction(async (tx) => {
       await tx.select({ id: phones.id }).from(phones).where(eq(phones.id, phone.id)).for("update");
       // One statement per 500 apps, not one per app; a package listed twice counts once (the last one).
