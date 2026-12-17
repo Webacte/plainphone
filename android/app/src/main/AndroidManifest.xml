@@ -91,21 +91,21 @@
 
         <receiver android:name=".update.UpdateReceiver" android:exported="false" />
 
-        <!-- Re-applies the lock after a reboot and after a temporary maintenance unlock. -->
-
+        <!-- System boot / update only. Custom actions use the non-exported RelockReceiver. -->
         <receiver
-            android:name=".RelockReceiver"
+            android:name=".BootRelockReceiver"
             android:exported="true"
             tools:ignore="ExportedReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <!-- Exported so shell/adb can force a lock re-apply (only re-locks; never lifts). -->
-                <action android:name="org.plainphone.app.RELOCK" />
-                <action android:name="org.plainphone.app.WINDOW" />
-                <action android:name="org.plainphone.app.UNHIDE_CONTACTS" />
             </intent-filter>
         </receiver>
+
+        <!-- Same-app PendingIntents and explicit Intents only (not reachable by third-party apps). -->
+        <receiver
+            android:name=".RelockReceiver"
+            android:exported="false" />
 
         <!-- Android 12+ provisioning: setup wizard asks which mode we want. -->
         <activity

@@ -1,4 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:usesCleartextTraffic="true" />
+<!-- Debug-only: lab diagnostics (adb) for Contacts unhide / forced relock. Never in release. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application android:usesCleartextTraffic="true" tools:replace="android:usesCleartextTraffic">
+        <receiver
+            android:name=".debug.DebugRelockReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="org.plainphone.app.DEBUG_RELOCK" />
+                <action android:name="org.plainphone.app.DEBUG_UNHIDE_CONTACTS" />
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>

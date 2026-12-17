@@ -200,12 +200,21 @@ class AndroidDeviceControls(private val context: Context) : DeviceControls {
                 "private DNS host $host has A but no AAAA; IPv6-only mobile may lose internet",
             )
         }
-        return when (val result = dpm.setGlobalPrivateDnsModeSpecifiedHost(admin, host)) {
+        val detail = when (val result = dpm.setGlobalPrivateDnsModeSpecifiedHost(admin, host)) {
             DevicePolicyManager.PRIVATE_DNS_SET_NO_ERROR -> "private DNS forced to $host"
             DevicePolicyManager.PRIVATE_DNS_SET_ERROR_HOST_NOT_SERVING ->
                 throw IllegalStateException("$host does not answer DNS-over-TLS (no network?)")
             else -> throw IllegalStateException("setGlobalPrivateDnsModeSpecifiedHost failed: $result")
         }
+        // Some builds report success while Settings.Global stays opportunistic (filter bypass risk).
+        val mode = android.provider.Settings.Global.getString(context.contentResolver, "private_dns_mode")
+        val specifier = android.provider.Settings.Global.getString(context.contentResolver, "private_dns_specifier")
+        if (mode != "hostname" || !host.equals(specifier, ignoreCase = true)) {
+            throw IllegalStateException(
+                "private DNS not active after DPM set (mode=$mode specifier=$specifier expected hostname/$host)",
+            )
+        }
+        return detail
     }
 
     override fun releasePrivateDns() {

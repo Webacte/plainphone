@@ -26,6 +26,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.plainphone.app.distribution.Distribution
 import org.junit.runner.RunWith
+import org.plainphone.app.BootRelockReceiver
 import org.plainphone.app.Lock
 import org.plainphone.app.PlainphoneApplication
 import org.plainphone.app.RelockReceiver
@@ -483,14 +484,24 @@ class UpdateAlarmTest {
     @Test fun mergedManifestDeclaresBootAndReplacementRecovery() {
         val document = mergedManifest()
         val receivers = document.getElementsByTagName("receiver")
-        val receiver = (0 until receivers.length).map { receivers.item(it) as org.w3c.dom.Element }
-            .single { it.getAttributeNS(androidNs, "name") == RelockReceiver::class.java.name }
-        val actions = receiver.getElementsByTagName("action")
-        val names = (0 until actions.length).map {
-            (actions.item(it) as org.w3c.dom.Element).getAttributeNS(androidNs, "name")
+        val elements = (0 until receivers.length).map { receivers.item(it) as org.w3c.dom.Element }
+        val boot = elements.single {
+            it.getAttributeNS(androidNs, "name") == BootRelockReceiver::class.java.name
         }
-        assertTrue(Intent.ACTION_BOOT_COMPLETED in names)
-        assertTrue(Intent.ACTION_MY_PACKAGE_REPLACED in names)
+        assertEquals("true", boot.getAttributeNS(androidNs, "exported"))
+        val bootActions = boot.getElementsByTagName("action").let { actions ->
+            (0 until actions.length).map {
+                (actions.item(it) as org.w3c.dom.Element).getAttributeNS(androidNs, "name")
+            }
+        }
+        assertTrue(Intent.ACTION_BOOT_COMPLETED in bootActions)
+        assertTrue(Intent.ACTION_MY_PACKAGE_REPLACED in bootActions)
+
+        val internal = elements.single {
+            it.getAttributeNS(androidNs, "name") == RelockReceiver::class.java.name
+        }
+        assertEquals("false", internal.getAttributeNS(androidNs, "exported"))
+        assertEquals(0, internal.getElementsByTagName("action").length)
     }
 
     @Test fun mergedManifestDeclaresTheInstallWatchdog() {

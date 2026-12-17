@@ -11,6 +11,9 @@ import org.plainphone.app.sync.SyncScheduler
 /**
  * Puts the lock back after a reboot, an app update or the end of a maintenance unlock, and
  * switches school time and bedtime on and off. Boot and updates also start a sync.
+ *
+ * Not exported: only same-app explicit [Intent]s and [android.app.PendingIntent]s reach this
+ * receiver. System boot / package-replaced go through [BootRelockReceiver].
  */
 class RelockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -36,6 +39,7 @@ class RelockReceiver : BroadcastReceiver() {
                 Lock.applyIfNeededAsync(context, "school time or bedtime starts or ends") { pending.finish() }
             }
             // Light path: unhide system Contacts only (no Private DNS / full apply). Safe under Strong.
+            // Production builds only accept this via same-app explicit intents (receiver not exported).
             ACTION_UNHIDE_CONTACTS -> {
                 val device = AndroidDeviceControls(context)
                 val store = PrefsHiddenAppsStore(context)
