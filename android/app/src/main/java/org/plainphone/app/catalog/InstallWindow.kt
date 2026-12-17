@@ -156,11 +156,10 @@ object InstallWindow {
                         if (started) runCatching { close(app, "catalog install window failed", packageName) }
                             .onFailure { Log.w("Plainphone", "could not close failed catalog window", it) }
                     } finally {
-                        // usedWindow means the restriction was lifted briefly; if we still failed to keep
-                        // a usable window (Play unusable, target gone without install), refund the day slot.
-                        // Exception: the approved app installed during apply — that consumed the window for real.
-                        val installedDuringOpen = isInstalled(app, packageName)
-                        if ((!usedWindow || !installedDuringOpen) &&
+                        // Quota is only refunded when the restriction never lifted. Once Play was shown
+                        // (usedWindow), the day slot is spent — even if the child process dies mid-window.
+                        // Failed launches that never reached applyPolicy use abandonFailedWindow instead.
+                        if (!usedWindow &&
                             !p.edit().putString("day", previousDay).putInt("windows", previousCount).commit()
                         ) {
                             Log.e("Plainphone", "could not restore the catalog quota")

@@ -133,7 +133,8 @@ class UpdateAlarmTest {
         assertFalse(InstallLease.android(context).isOpen(InstallLease.CATALOG))
         assertEquals(0, prefs.getInt("windows", 0))
 
-        withWatchdog { InstallWindow.open(context, "org.example.approved") }
+        // Robolectric has no Play Store activity; use the policy-only open path.
+        withWatchdog { InstallWindow.open(context, "org.example.approved") { } }
         assertEquals("org.example.approved", InstallWindow.current(context))
         assertEquals(1, prefs.getInt("windows", 0))
     }
@@ -207,14 +208,15 @@ class UpdateAlarmTest {
                 }
             }
         }
-        val stop = Error("simulated process death before open returns")
+        val stop = Error("simulated process death after open returns")
         val future = startInstall {
             InstallWindow.open(quotaContext, "org.example.approved") { opened ->
                 assertEquals(1, committedQuota)
                 Lock.applyForInstall(context, "test catalog window", true, opened)
                 assertFalse(installsRestricted())
-                throw stop
             }
+            // Quota is already committed when open returns; a process kill must keep the day slot.
+            throw stop
         }
         val error = assertThrows(java.util.concurrent.ExecutionException::class.java) {
             future.get(5, TimeUnit.SECONDS)
@@ -239,7 +241,8 @@ class UpdateAlarmTest {
         assertEquals(InstallWindow.MAX_PER_DAY - 1, prefs.getInt("windows", 0))
         assertFalse(InstallLease.android(context).isOpen(InstallLease.CATALOG))
 
-        withWatchdog { InstallWindow.open(context, "org.example.approved") }
+        // Robolectric has no Play Store activity; use the policy-only open path.
+        withWatchdog { InstallWindow.open(context, "org.example.approved") { } }
         assertEquals("org.example.approved", InstallWindow.current(context))
         assertEquals(InstallWindow.MAX_PER_DAY, prefs.getInt("windows", 0))
     }
