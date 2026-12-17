@@ -193,6 +193,25 @@ class PolicyApplierTest {
     }
 
     @Test
+    fun `a DO-hidden app missing from the prefs store is shown when allowed`() {
+        applier.apply(config)
+        store.saved = emptySet()
+        device.hidden += "com.game"
+        applier.apply(config.copy(allowedPackages = config.allowedPackages + "com.game"))
+        assertThat(device.hidden).doesNotContain("com.game")
+        assertThat(store.saved).doesNotContain("com.game")
+    }
+
+    @Test
+    fun `lift shows DO-hidden apps even when the prefs store is empty`() {
+        applier.apply(config)
+        store.saved = emptySet()
+        device.hidden += "com.game"
+        applier.lift()
+        assertThat(device.hidden).isEmpty()
+    }
+
+    @Test
     fun `DNS failure is reported but every other policy still holds`() {
         device.dnsFails = true
         val results = applier.apply(config)

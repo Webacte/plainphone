@@ -35,6 +35,15 @@ class RelockReceiver : BroadcastReceiver() {
                 val pending = goAsync()
                 Lock.applyIfNeededAsync(context, "school time or bedtime starts or ends") { pending.finish() }
             }
+            // Light path: unhide system Contacts only (no Private DNS / full apply). Safe under Strong.
+            ACTION_UNHIDE_CONTACTS -> {
+                val device = AndroidDeviceControls(context)
+                val store = PrefsHiddenAppsStore(context)
+                val shown = AndroidDeviceControls.SYSTEM_CONTACTS_PACKAGES.filter { pkg ->
+                    runCatching { device.setHidden(pkg, false) || !device.isHidden(pkg) }.getOrDefault(false)
+                }
+                if (shown.isNotEmpty()) store.save(store.load() - shown.toSet())
+            }
         }
     }
 
@@ -42,5 +51,6 @@ class RelockReceiver : BroadcastReceiver() {
         const val ACTION_RELOCK = "org.plainphone.app.RELOCK"
         const val ACTION_WINDOW = "org.plainphone.app.WINDOW"
         const val ACTION_INSTALL_DONE = "org.plainphone.app.INSTALL_DONE"
+        const val ACTION_UNHIDE_CONTACTS = "org.plainphone.app.UNHIDE_CONTACTS"
     }
 }

@@ -32,6 +32,11 @@ interface DeviceControls {
     fun isInstalled(pkg: String): Boolean
     fun setHidden(pkg: String, hidden: Boolean): Boolean
     fun isHidden(pkg: String): Boolean
+    /**
+     * Packages Device Owner currently has application-hidden, including ones missing from
+     * [launchablePackages] and from the prefs store after a stuck hide (Play / sideloaded apps).
+     */
+    fun applicationHiddenPackages(): Set<String>
     /** Returns a human-readable result; throws if the call is impossible. */
     fun forcePrivateDns(host: String): String
     fun releasePrivateDns()
@@ -111,10 +116,22 @@ class AndroidDeviceControls(private val context: Context) : DeviceControls {
             Intent(Settings.ACTION_SETTINGS),
             home,
         )
+        // MATCH_DISABLED_COMPONENTS + MATCH_UNINSTALLED: a previous hide plan can DO-hide
+        // Contacts so MATCH_DEFAULT_ONLY alone stops resolving it — then it falls out of
+        // core forever. Still only system packages (see isSystemApp).
+        val coreResolveFlags = PackageManager.MATCH_DEFAULT_ONLY or
+            PackageManager.MATCH_DISABLED_COMPONENTS or
+            PackageManager.MATCH_UNINSTALLED_PACKAGES
         val found = mutableSetOf<String>()
         for (intent in systemOnly) {
-            Compat.queryActivities(pm, intent, PackageManager.MATCH_DEFAULT_ONLY)
+            Compat.queryActivities(pm, intent, coreResolveFlags)
                 .map { it.activityInfo.packageName }.filterTo(found, ::isSystemApp)
+        }
+        // Some OEMs still omit DO-hidden Contacts from queryIntentActivities even with the
+        // flags above (and getApplicationInfo can fail while DPM still tracks the package).
+        // Keep the usual system Contacts hosts in core whenever Device Owner sees them.
+        for (pkg in SYSTEM_CONTACTS_PACKAGES) {
+            if (isInstalled(pkg)) found += pkg
         }
         // The SOS screen opens this; it must stay reachable under every restriction.
         Compat.queryActivities(pm, Intent(org.plainphone.app.sos.EMERGENCY_DIALER_ACTION), PackageManager.MATCH_DEFAULT_ONLY)
@@ -138,17 +155,51 @@ class AndroidDeviceControls(private val context: Context) : DeviceControls {
             ?.mapTo(this) { it.packageName }
     }
 
-    override fun isInstalled(pkg: String): Boolean = runCatching {
-        Compat.packageInfo(pm, pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES)
-    }.isSuccess
+    override fun isInstalled(pkg: String): Boolean {
+        if (runCatching {
+                Compat.packageInfo(pm, pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+            }.isSuccess
+        ) {
+            return true
+        }
+        // Some OEMs hide DO-hidden packages from PackageManager queries entirely (pm list
+        // packages omits them). If Device Owner still has a hidden flag, the package exists.
+        return runCatching { dpm.isApplicationHidden(admin, pkg) }.getOrDefault(false)
+    }
 
     override fun setHidden(pkg: String, hidden: Boolean): Boolean =
         dpm.setApplicationHidden(admin, pkg, hidden)
 
     override fun isHidden(pkg: String): Boolean = dpm.isApplicationHidden(admin, pkg)
 
+    override fun applicationHiddenPackages(): Set<String> {
+        // MATCH_UNINSTALLED_PACKAGES + getInstalledPackages: DO-hidden apps are often omitted
+        // from getInstalledApplications(), which left them invisible forever after a prefs miss.
+        val flags = PackageManager.MATCH_UNINSTALLED_PACKAGES
+        val packages = if (Build.VERSION.SDK_INT >= 33) {
+            pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(flags.toLong()))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getInstalledPackages(flags)
+        }
+        return packages.mapNotNull { info ->
+            info.packageName.takeIf { runCatching { dpm.isApplicationHidden(admin, it) }.getOrDefault(false) }
+        }.toSet()
+    }
+
     override fun forcePrivateDns(host: String): String {
         // Does a network check against the host, so never call this on the main thread.
+        // IPv6-only networks (no CLAT) need an AAAA for the DoT host; otherwise Android's
+        // strict Private DNS cannot connect and the whole internet fails (see DNS-IPV6-DIAGNOSIS).
+        val addrs = runCatching { java.net.InetAddress.getAllByName(host).toList() }.getOrDefault(emptyList())
+        val hasV4 = addrs.any { it is java.net.Inet4Address }
+        val hasV6 = addrs.any { it is java.net.Inet6Address }
+        if (hasV4 && !hasV6) {
+            android.util.Log.w(
+                "Plainphone",
+                "private DNS host $host has A but no AAAA; IPv6-only mobile may lose internet",
+            )
+        }
         return when (val result = dpm.setGlobalPrivateDnsModeSpecifiedHost(admin, host)) {
             DevicePolicyManager.PRIVATE_DNS_SET_NO_ERROR -> "private DNS forced to $host"
             DevicePolicyManager.PRIVATE_DNS_SET_ERROR_HOST_NOT_SERVING ->
@@ -239,8 +290,17 @@ class AndroidDeviceControls(private val context: Context) : DeviceControls {
     }.getOrNull()
 
     private fun isSystemApp(pkg: String): Boolean = runCatching {
-        (Compat.applicationInfo(pm, pkg, 0).flags and ApplicationInfo.FLAG_SYSTEM) != 0
+        val flags = PackageManager.MATCH_UNINSTALLED_PACKAGES
+        (Compat.applicationInfo(pm, pkg, flags).flags and ApplicationInfo.FLAG_SYSTEM) != 0
     }.getOrDefault(false)
+
+    companion object {
+        /** Usual OEM / AOSP Contacts hosts; kept visible even when DO-hidden blocked intent resolve. */
+        internal val SYSTEM_CONTACTS_PACKAGES = setOf(
+            "com.android.contacts",
+            "com.google.android.contacts",
+        )
+    }
 
     override fun grantPermission(pkg: String, permission: String): Boolean = dpm.grantByPolicy(admin, pkg, permission)
 

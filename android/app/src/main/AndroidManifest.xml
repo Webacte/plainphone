@@ -95,10 +95,15 @@
 
         <receiver
             android:name=".RelockReceiver"
-            android:exported="false">
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <!-- Exported so shell/adb can force a lock re-apply (only re-locks; never lifts). -->
+                <action android:name="org.plainphone.app.RELOCK" />
+                <action android:name="org.plainphone.app.WINDOW" />
+                <action android:name="org.plainphone.app.UNHIDE_CONTACTS" />
             </intent-filter>
         </receiver>
 

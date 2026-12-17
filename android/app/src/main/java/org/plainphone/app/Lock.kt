@@ -119,6 +119,12 @@ object Lock {
             applier(context, onInstallsAllowed).applyInstallRestriction(effectiveConfig(context))
         }
         check(result?.ok != false) { result?.detail ?: "Android could not apply the install restriction" }
+        // market:// only resolves when Play is not application-hidden; hide-apps failures were ignored above.
+        if (catalogChanged) {
+            ensurePlayStoreVisible(context)
+            // applyNow may have enabled PlayExplanation while Play was still hidden; turn it off now.
+            syncPlayExplanation(context)
+        }
     }
 
     /** Applies the open app update window: Play shown, installs allowed (update/AppUpdateWindow.kt). */
@@ -131,6 +137,79 @@ object Lock {
             it.name == PolicyApplier.INSTALL_RESTRICTION_STEP || it.name == "device owner"
         }
         check(result?.ok != false) { result?.detail ?: "Android could not lift the install restriction" }
+    }
+
+    /**
+     * Catalog install opens market:// against Play. Runs [block] while holding [APPLY_LOCK] after
+     * unhiding Play, so a concurrent apply cannot hide it again before startActivity returns.
+     */
+    fun <T> withPlayVisibleForCatalog(context: Context, block: () -> T): T = synchronized(APPLY_LOCK) {
+        ensurePlayStoreVisible(context)
+        syncPlayExplanation(context)
+        block()
+    }
+
+    /** Catalog install: show Play without launching (still under the policy lock). */
+    fun reassertPlayForCatalog(context: Context) = withPlayVisibleForCatalog(context) {}
+
+    /** Catalog install opens market:// against Play; a still-hidden Play Store yields ActivityNotFoundException. */
+    private fun ensurePlayStoreVisible(context: Context) {
+        if (Mode.isLight(context)) return
+        val device = AndroidDeviceControls(context)
+        if (!device.isDeviceOwner()) return
+        // Do not gate on isInstalled(): while application-hidden, some ROMs hide the package from
+        // PackageManager (pm path empty; activities report "does not exist"). Always request unhide.
+        var lastHidden = true
+        repeat(3) { attempt ->
+            runCatching { device.setHidden(PolicyConfig.PLAY_STORE, false) }
+                .onFailure { Log.w(TAG, "setHidden(Play, false) attempt ${attempt + 1}", it) }
+            lastHidden = runCatching { device.isHidden(PolicyConfig.PLAY_STORE) }.getOrDefault(true)
+            if (!lastHidden) return@repeat
+            // Never sleep on the UI thread (catalog launch holds the policy lock there).
+            if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+                try {
+                    Thread.sleep(50L * (attempt + 1))
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                }
+            }
+        }
+        check(!lastHidden) { "Could not show the Play Store" }
+        PrefsHiddenAppsStore(context).let { it.save(it.load() - PolicyConfig.PLAY_STORE) }
+        // NikGapps / some ROMs leave Play or its activities disabled after unhide; market:// then
+        // resolves to nothing even though the package is installed.
+        runCatching {
+            val pm = context.packageManager
+            val state = pm.getApplicationEnabledSetting(PolicyConfig.PLAY_STORE)
+            if (state == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
+                state == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                state == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
+            ) {
+                pm.setApplicationEnabledSetting(
+                    PolicyConfig.PLAY_STORE,
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP,
+                )
+            }
+            @Suppress("DEPRECATION")
+            val flags = android.content.pm.PackageManager.GET_ACTIVITIES or
+                android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS or
+                android.content.pm.PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
+            val info = pm.getPackageInfo(PolicyConfig.PLAY_STORE, flags)
+            for (activity in info.activities.orEmpty()) {
+                if (activity.enabled) continue
+                pm.setComponentEnabledSetting(
+                    android.content.ComponentName(activity.packageName, activity.name),
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP,
+                )
+            }
+        }.onFailure { Log.w(TAG, "could not enable the Play Store package", it) }
+        val market = org.plainphone.app.catalog.InstallWindow.playIntent("com.android.vending")
+            .setPackage(PolicyConfig.PLAY_STORE)
+        check(context.packageManager.resolveActivity(market, 0) != null) {
+            "Play Store is visible but cannot open market links"
+        }
     }
 
     /**

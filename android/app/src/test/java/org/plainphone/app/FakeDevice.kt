@@ -31,6 +31,7 @@ class FakeDevice(
         return true
     }
     override fun isHidden(pkg: String) = pkg in hidden
+    override fun applicationHiddenPackages() = hidden.toSet()
     override fun forcePrivateDns(host: String): String {
         check(!dnsFails) { "host not serving" }
         dnsHost = host

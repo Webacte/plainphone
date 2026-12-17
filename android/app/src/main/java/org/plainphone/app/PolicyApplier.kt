@@ -222,7 +222,11 @@ class PolicyApplier(
     }
 
     private fun hideAppsUnguarded(config: PolicyConfig): List<StepResult> {
-        val previously = hiddenStore.load().filter(device::isInstalled).toSet()
+        // Merge the prefs store with what Device Owner still has hidden: a hide that never
+        // landed in prefs (or was cleared on lift while DO stayed hidden) would otherwise
+        // stay invisible forever, even when the parent allows the app again.
+        val previously = (hiddenStore.load() + device.applicationHiddenPackages())
+            .filter(device::isInstalled).toSet()
         // Apps the parent explicitly allowed in the QR code stay visible, even if they can be a phone or SMS app.
         // With rules from the server the maker's phone and SMS apps are always hidden: the dashboard
         // must not be able to open a way around approved contacts by showing one of them.
@@ -232,9 +236,20 @@ class PolicyApplier(
         ) - parentAllowed
         // During school time and bedtime config.allowedPackages is already narrowed to the window's
         // list; core apps (phone, messages, camera, clock, contacts, Settings, launcher, keyboard) stay.
-        val launchable = device.launchablePackages() + previously
+        // Hidden packages may be missing from launchablePackages(); still include Play (and a
+        // browser fallback) so the install / update window can unhide them.
+        val installHelpers = if (config.installing != null || config.updatingApps) {
+            setOf(
+                PolicyConfig.PLAY_STORE,
+                "com.android.chrome",
+                "com.chrome.android",
+                "org.lineageos.jelly",
+                "com.android.browser",
+            )
+        } else emptySet()
+        val launchable = device.launchablePackages() + previously + installHelpers
         val keep = protectedCallPackages() + device.corePackages() + config.visibleAmong(launchable) - telephony +
-            listOfNotNull(PolicyConfig.PLAY_STORE.takeIf { config.installing != null || config.updatingApps }) -
+            installHelpers -
             (config.heldBack - device.corePackages() - protectedCallPackages())
         val plan = LockPolicy.hidePlan(launchable, keep, previously)
         val nowHidden = previously.toMutableSet()
@@ -291,7 +306,12 @@ class PolicyApplier(
     }
 
     private fun showAllHiddenUnguarded(): StepResult {
-        val hidden = hiddenStore.load()
+        // Prefer the DPM list, but also re-check every package we already tracked: some OEMs
+        // omit DO-hidden apps from getInstalledApplications even with MATCH_UNINSTALLED_PACKAGES.
+        val hidden = (hiddenStore.load() + device.applicationHiddenPackages()).toMutableSet()
+        for (pkg in hiddenStore.load()) {
+            if (device.isInstalled(pkg) && runCatching { device.isHidden(pkg) }.getOrDefault(false)) hidden += pkg
+        }
         val failed = hidden.filterNot { pkg ->
             !device.isInstalled(pkg) || runCatching { device.setHidden(pkg, false) || !device.isHidden(pkg) }.getOrDefault(false)
         }
