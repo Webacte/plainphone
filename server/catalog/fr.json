@@ -169,6 +169,15 @@
       "playTitle": "Mon EcoleDirecte"
     },
     {
+      "packageName": "com.baobab.app",
+      "name": "Baobab – Révisions & Devoirs",
+      "category": "school",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=com.baobab.app",
+      "verifiedAt": "2026-12-17",
+      "playTitle": "Baobab - Révisions & Devoirs"
+    },
+    {
       "packageName": "com.amazon.mp3",
       "name": "Amazon Music",
       "category": "music",
