@@ -162,7 +162,11 @@ class AndroidSyncDevice(private val context: Context) : SyncDevice {
 
     override fun requestUpdate(requestedAtMs: Long) = SelfUpdate.request(context, requestedAtMs)
 
-    override fun onAppUpdateRules() = org.plainphone.app.update.AppUpdateWindow.onRules(context)
+    override fun onAppUpdateRules() {
+        org.plainphone.app.update.AppUpdateWindow.onRules(context)
+        // DO process cannot be force-stopped: also recover stuck hidden catalog apps on every rules pass.
+        org.plainphone.app.update.AppUpdateWindow.releaseApprovedHeld(context)
+    }
 
     override fun appUpdatesReport() = org.plainphone.app.update.AppUpdateWindow.report(context)
 

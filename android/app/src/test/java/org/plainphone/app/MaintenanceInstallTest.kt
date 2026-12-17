@@ -821,6 +821,7 @@ class MaintenanceInstallTest {
     @Test
     fun `exhausted quota keeps the PIN screen open and leaves accounts blocked`() {
         context.getSharedPreferences("plainphone_install", Context.MODE_PRIVATE).edit()
+            .putInt("quota_fix", 3)
             .putString("day", LocalDate.now().toString()).putInt("windows", InstallWindow.MAX_PER_DAY).apply()
         val activity = installPrompt()
 

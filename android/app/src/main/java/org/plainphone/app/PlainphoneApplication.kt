@@ -88,6 +88,8 @@ class PlainphoneApplication : Application() {
         // receivers are registered, so a change between the two registrations is not lost.
         SyncStore(this).markAppsDirty()
         Lock.recoverInstallAsync(this)
+        runCatching { org.plainphone.app.update.AppUpdateWindow.releaseApprovedHeld(this) }
+            .onFailure { Log.w("Plainphone", "could not release approved held-back apps", it) }
         runCatching { CatalogAccounts.watchAccounts(this) }
             .onFailure { Log.w("Plainphone", "Could not watch Google accounts", it) }
         runCatching { Safety.createChannels(this) }

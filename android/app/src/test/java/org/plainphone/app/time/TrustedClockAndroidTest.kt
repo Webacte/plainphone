@@ -164,6 +164,7 @@ class TrustedClockAndroidTest {
         serverSays(local("2031-06-02T12:00"))
         val serverDay = Instant.ofEpochMilli(local("2031-06-02T12:00")).atZone(ZoneId.systemDefault()).toLocalDate()
         context.getSharedPreferences("plainphone_install", Context.MODE_PRIVATE).edit()
+            .putInt("quota_fix", 3)
             .putString("day", serverDay.toString()).putInt("windows", InstallWindow.MAX_PER_DAY).commit()
         // The phone's clock is on another day, where no window was used yet.
         val result = InstallWindow.open(context, "org.example.approved") { error("no window on a used-up day") }

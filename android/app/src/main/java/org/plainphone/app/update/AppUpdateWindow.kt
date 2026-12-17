@@ -13,8 +13,10 @@ import java.util.UUID
 import java.util.concurrent.Executors
 import org.plainphone.app.AndroidDeviceControls
 import org.plainphone.app.Lock
+import org.plainphone.app.PrefsHiddenAppsStore
 import org.plainphone.app.light.Mode
 import org.plainphone.app.sync.AppUpdateRules
+import org.plainphone.app.sync.ServerRules
 import org.plainphone.app.sync.SyncScheduler
 import org.plainphone.app.sync.SyncStore
 
@@ -43,6 +45,82 @@ object AppUpdateWindow {
 
     /** New apps caught by the guard that stay hidden until the server has made them a request. */
     fun heldBack(context: Context): Set<String> = prefs(context).getStringSet(HELD_BACK, null)?.toSet().orEmpty()
+
+    /** Drops a held-back package (catalog install finished) so the next apply can show it. */
+    fun releaseHeld(context: Context, packageName: String) {
+        val app = context.applicationContext
+        if (packageName !in heldBack(app)) return
+        letGo(app, setOf(packageName))
+    }
+
+    /**
+     * Startup / recovery: catalog and allow-list apps must not stay held back or DO-hidden.
+     * A Play install of an approved catalog app (Amazon Music) could otherwise remain invisible
+     * forever when hide landed outside the prefs store, or only in the update-window hold-back.
+     */
+    fun releaseApprovedHeld(context: Context) {
+        val app = context.applicationContext
+        val server = SyncStore(app).rules()
+        val approved = buildSet {
+            if (server != null) {
+                addAll(server.toInstall.map { it.packageName })
+                if (!server.openApps) addAll(server.allowedApps)
+            }
+        }
+        val release = heldBack(app).intersect(approved)
+        if (release.isNotEmpty()) letGo(app, release)
+        val device = AndroidDeviceControls(app)
+        // PM often omits DO-hidden packages from enumeration; always probe known names with isHidden().
+        val candidates = linkedSetOf<String>().apply {
+            addAll(approved)
+            addAll(heldBack(app))
+            addAll(PrefsHiddenAppsStore(app).load())
+            addAll(device.applicationHiddenPackages().filter { playInstalled(app, it) })
+            // PM enumeration often skips DO-hidden packages (pm list packages omits them).
+            // Always re-probe Play-installed catalog targets by explicit package name.
+            for (pkg in approved) if (device.isInstalled(pkg)) add(pkg)
+        }
+        Log.i(
+            TAG,
+            "hold-back recovery probe approved=${approved.size} held=${heldBack(app).size} " +
+                "candidates=${candidates.size} amazonInApproved=${"com.amazon.mp3" in approved} " +
+                "amazonHidden=${runCatching { device.isHidden("com.amazon.mp3") }.getOrNull()}",
+        )
+        var unhid = 0
+        for (pkg in candidates) {
+            val hidden = runCatching { device.isHidden(pkg) }.getOrDefault(false)
+            if (!hidden) continue
+            // Do not gate on isInstalled(): DO-hidden packages can fail PackageManager lookups.
+            val result = runCatching { device.setHidden(pkg, false) }
+            val ok = result.getOrDefault(false) || !runCatching { device.isHidden(pkg) }.getOrDefault(true)
+            if (ok) {
+                PrefsHiddenAppsStore(app).let { it.save(it.load() - pkg) }
+                releaseHeld(app, pkg)
+                unhid++
+                Log.i(TAG, "unhid orphan $pkg")
+            } else {
+                Log.w(TAG, "could not unhide orphan $pkg (setHidden=${result.getOrNull()})", result.exceptionOrNull())
+            }
+        }
+        if (release.isEmpty() && unhid == 0) return
+        Log.i(TAG, "approved hold-back recovery: released=${release.size} unhid=$unhid")
+        // Maintenance unlock already shows apps; still re-apply when locked so policy stays consistent.
+        if (!Lock.isInMaintenanceWindow(app)) {
+            Lock.applyAsync(app, "approved apps released from hold-back")
+        }
+    }
+
+    private fun playInstalled(context: Context, pkg: String): Boolean {
+        val pm = context.packageManager
+        val installer = runCatching {
+            if (Build.VERSION.SDK_INT >= 30) pm.getInstallSourceInfo(pkg).installingPackageName
+            else {
+                @Suppress("DEPRECATION")
+                pm.getInstallerPackageName(pkg)
+            }
+        }.getOrNull()
+        return installer == "com.android.vending"
+    }
 
     /** Whether the parents' toggle "Update approved apps automatically" is on. Unpaired and old servers: on. */
     fun automatic(context: Context): Boolean = SyncStore(context).rules()?.appUpdates?.automatic ?: true
@@ -116,9 +194,11 @@ object AppUpdateWindow {
     fun onPackageAdded(context: Context, packageName: String, replacing: Boolean) {
         val app = context.applicationContext
         if (!Mode.isStrong(app)) return
-        // A catalog app the parents approved may finish installing during or just after the window.
+        // Catalog / allow-list apps the parents already approved must stay visible. Hiding them
+        // here used to leave Amazon Music (and similar) DO-hidden forever: held-back only clears
+        // when an *app-update* window is recorded, which catalog installs never are.
         val rules = SyncStore(app).rules()
-        if (!replacing && rules != null && !rules.openApps && packageName in rules.allowedApps) return
+        if (!replacing && parentApproved(rules, packageName)) return
         val verdict = log(app).packageAdded(packageName, replacing, System.currentTimeMillis(), isOpen(app))
         if (verdict != AppUpdateLog.Verdict.HIDE) return
         holdBack(app, packageName)
@@ -161,13 +241,15 @@ object AppUpdateWindow {
         nowMs: Long,
         /** The window the phone reports now: the server's recorded apps count only once it holds this one. */
         currentWindowId: String? = null,
+        /** Allow-list + catalog to-install: never keep these held back after a sync. */
+        approved: Set<String> = emptySet(),
     ): RulesPlan {
         val requested = rules.requestedAt?.toEpochMilli()?.takeIf { it > handledRequestMs }
         // recordedApps of an earlier window can list an app that was installed again: its request
         // has not been made yet, so it stays held back until the server has recorded this window.
         val recorded = if (currentWindowId != null && rules.reportedWindow == currentWindowId) rules.recordedApps else emptySet()
         return RulesPlan(
-            letGo = heldBack intersect recorded,
+            letGo = heldBack intersect (recorded + approved),
             closeNightly = !rules.automatic && openTrigger == AppUpdateLog.Trigger.NIGHT,
             handleRequest = requested,
             openForParent = requested != null && nowMs - requested <= REQUEST_MAX_AGE_MS,
@@ -181,11 +263,13 @@ object AppUpdateWindow {
      */
     fun onRules(context: Context, nowMs: Long = System.currentTimeMillis()) {
         val app = context.applicationContext
-        val rules = SyncStore(app).rules()?.appUpdates ?: return
+        val server = SyncStore(app).rules() ?: return
+        val rules = server.appUpdates ?: return
         val p = prefs(app)
         val window = log(app).current()
         val openTrigger = if (isOpen(app)) window?.trigger else null
-        val plan = plan(rules, heldBack(app), p.getLong(HANDLED_REQUEST, 0L), openTrigger, nowMs, window?.id)
+        val approved = server.allowedApps + server.toInstall.map { it.packageName }
+        val plan = plan(rules, heldBack(app), p.getLong(HANDLED_REQUEST, 0L), openTrigger, nowMs, window?.id, approved)
         if (plan.letGo.isNotEmpty()) {
             letGo(app, plan.letGo)
             Lock.applyAsync(app, "new apps from the app update window reached the parents")
@@ -229,7 +313,7 @@ object AppUpdateWindow {
         if (!Mode.isStrong(app)) return
         val rules = SyncStore(app).rules()
         val missed = log(app).missed(installedPackages(app), System.currentTimeMillis()) { pkg ->
-            pkg == app.packageName || (rules != null && !rules.openApps && pkg in rules.allowedApps)
+            pkg == app.packageName || parentApproved(rules, pkg)
         }
         if (missed.isEmpty()) return
         missed.forEach { pkg ->
@@ -286,6 +370,12 @@ object AppUpdateWindow {
     }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** Allow-list and catalog to-install are already parent-approved; do not hold them back. */
+    private fun parentApproved(rules: ServerRules?, packageName: String): Boolean {
+        if (rules == null || rules.openApps) return false
+        return packageName in rules.allowedApps || rules.toInstall.any { it.packageName == packageName }
+    }
 
     private const val HELD_BACK = "held_back"
     private const val CLOSE_REPORTED = "close_reported"

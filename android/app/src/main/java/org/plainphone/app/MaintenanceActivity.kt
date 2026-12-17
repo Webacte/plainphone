@@ -147,6 +147,10 @@ class MaintenanceActivity : Activity() {
                                         message.setText(R.string.maintenance_install_battery)
                                     InstallWindow.OpenResult.OPEN_FAILED ->
                                         message.setText(R.string.maintenance_install_open_failed)
+                                    InstallWindow.OpenResult.MAINTENANCE_ACTIVE ->
+                                        message.setText(R.string.maintenance_install_still_unlocked)
+                                    InstallWindow.OpenResult.PLAY_UNAVAILABLE ->
+                                        message.setText(R.string.maintenance_install_play_unavailable)
                                 }
                                 button.isEnabled = true
                             }

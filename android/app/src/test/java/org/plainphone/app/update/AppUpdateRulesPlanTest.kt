@@ -36,6 +36,19 @@ class AppUpdateRulesPlanTest {
         assertThat(plan(AppUpdateRules(reportedWindow = "w1"), heldBack = setOf("com.chat")).letGo).isEmpty()
     }
 
+    @Test
+    fun `a catalog-approved held-back app is let go without a recorded window`() {
+        val plan = AppUpdateWindow.plan(
+            AppUpdateRules(),
+            heldBack = setOf("com.amazon.mp3", "com.sneaky"),
+            handledRequestMs = 0L,
+            openTrigger = null,
+            nowMs = 0L,
+            approved = setOf("com.amazon.mp3"),
+        )
+        assertThat(plan.letGo).containsExactly("com.amazon.mp3")
+    }
+
     @Test fun `an app listed from an earlier window is not let go before this window is recorded`() {
         val rules = AppUpdateRules(reportedWindow = "w1", recordedApps = setOf("com.game"))
         assertThat(AppUpdateWindow.plan(rules, setOf("com.game"), 0L, null, now, currentWindowId = "w2").letGo).isEmpty()

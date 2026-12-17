@@ -231,7 +231,8 @@ class UpdateAlarmTest {
         approveCatalogTarget()
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
         val prefs = context.getSharedPreferences("plainphone_install", Context.MODE_PRIVATE)
-        prefs.edit().putString("day", java.time.LocalDate.now().toString())
+        prefs.edit().putInt("quota_fix", 3)
+            .putString("day", java.time.LocalDate.now().toString())
             .putInt("windows", InstallWindow.MAX_PER_DAY - 1).apply()
 
         InstallWindow.open(context, context.packageName)
