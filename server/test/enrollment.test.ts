@@ -92,6 +92,23 @@ describe("setup from the dashboard (enrollment)", () => {
     expect((await parent.post(`/api/phones/${phone.id}/enrollment`)).status).toBe(409);
   });
 
+  it("keeps a French child QR valid after round-trip (locale must not be undefined)", async () => {
+    const parent = await signIn(h, "p@example.org");
+    const out = await parent.post("/api/phones/enroll", {
+      name: "Child", profile: "child", language: "fr", timezone: "Europe/Paris",
+    });
+    expect(out.status).toBe(201);
+    expect(out.json.provisioning).toMatchObject({
+      language: "fr",
+      locale: "fr_FR",
+      timezone: "Europe/Paris",
+      countryCode: "33",
+    });
+    const summary = await parent.get(`/api/phones/${out.json.phone.id}`);
+    expect(summary.status).toBe(200);
+    expect(summary.json.setupEnrollmentId).toBe(out.json.enrollment.id);
+  });
+
   it("rejects the old London QR when the Copenhagen replacement is rate limited", async () => {
     const parent = await signIn(h, "p@example.org");
     const out = await parent.post("/api/phones/enroll", {
