@@ -30,7 +30,7 @@ object InstallWindow {
     const val WINDOW_MS = 15 * 60_000L
     private const val PREFS = "plainphone_install"
     /** Bumped when failed opens must not keep burning the day (Play still hidden / unusable). */
-    private const val QUOTA_FIX = 3
+    private const val QUOTA_FIX = 4
 
     /** The package whose install window is open right now, or null. */
     fun current(context: Context, nowMs: Long = TrustedClock.of(context).now().ms): String? {
