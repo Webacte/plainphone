@@ -436,6 +436,9 @@ class ServiceTest(unittest.TestCase):
         for domain in ("bornetelefonen.dk", "sexlinien.dk", "sundhed.dk", "lgbt.dk"):
             self.assertEqual(self.ag.user_rules().count(f"@@||{domain}^$important"), 1)
             self.assertIn(f"||{domain}^", self.ag.stats_exclusions)
+        # Android Private DNS validation probes must stay allowed (Strong lock connectivity).
+        self.assertEqual(self.ag.user_rules().count("! Plainphone Android Private DNS probes"), 1)
+        self.assertTrue(any("dnsotls" in r and "gstatic" in r for r in self.ag.user_rules()))
 
         for host in ("phs.basechat.com", "c.basechat.com"):
             self.assertEqual(self.ag.user_rules().count(f"@@|{host}^$important"), 1)

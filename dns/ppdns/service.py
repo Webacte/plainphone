@@ -33,6 +33,39 @@ class Conflict(ValueError):
 # query", so the list must never be empty, even with no phones registered.
 ACCESS_SENTINEL = "plainphone-no-such-client"
 
+_ANDROID_PRIVDNS_BEGIN = "! Plainphone Android Private DNS probes"
+_ANDROID_PRIVDNS_END = "! End Plainphone Android Private DNS probes"
+
+
+def _android_privdns_rules() -> list[str]:
+    # NetworkMonitor resolves "<hex>-dnsotls-ds.metric.gstatic.com" over DoT to
+    # validate Private DNS. Blocklists often sinkhole those names → PrivateDnsBroken.
+    return [
+        _ANDROID_PRIVDNS_BEGIN,
+        r"@@/^[^.]+\-dnsotls\-ds\.metric\.gstatic\.com$/$important",
+        "@@||connectivitycheck.gstatic.com^$important",
+        "@@||www.google.com^$important",
+        _ANDROID_PRIVDNS_END,
+    ]
+
+
+def _split_android_privdns_rules(rules: list[str]) -> tuple[list[str], list[str]]:
+    kept: list[str] = []
+    previous: list[str] = []
+    managed = False
+    for rule in rules:
+        if rule == _ANDROID_PRIVDNS_BEGIN:
+            managed = True
+            continue
+        if rule == _ANDROID_PRIVDNS_END:
+            managed = False
+            continue
+        if managed:
+            previous.append(rule)
+            continue
+        kept.append(rule)
+    return kept, previous
+
 
 class Service:
     def __init__(self, adguard: AdGuard, domain: str, data_dir: str):
@@ -110,11 +143,16 @@ class Service:
             patterns = helplines.host_patterns()
             existing = self.adguard.user_rules()
             kept, previous = helplines.split_rules(existing)
+            kept, _ = _split_android_privdns_rules(kept)
             fixed = helplines.filter_rules(patterns)
             self.adguard.exclude_from_stats(patterns + ["||plainphone-filter.test^"], obsolete=sorted(previous - set(patterns)))
             # A fresh Android system DNS lookup confirms the active TLS resolver answered.
             canary = "||plainphone-filter.test^$dnsrewrite=NOERROR;A;192.0.2.42"
-            wanted = [rule for rule in kept if rule != canary] + [canary] + fixed
+            # Android NetworkMonitor PROBE_PRIVDNS resolves random
+            # "<hex>-dnsotls-ds.metric.gstatic.com" names through the DoT server. HaGeZi/OISD
+            # often block them as trackers → PrivateDnsBroken → no internet under Strong lock.
+            android = _android_privdns_rules()
+            wanted = [rule for rule in kept if rule != canary] + [canary] + fixed + android
             if wanted != existing:
                 self.adguard.set_user_rules(wanted)
 
