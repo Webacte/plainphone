@@ -37,6 +37,8 @@ load-results/
 
 # Local lab / homeserver ops (never publish secrets or device dumps)
 tmp-breezy/
+tmp-*
+*.apk.sha256
 deploy/homeserver/remote.env
 deploy/homeserver/*.tgz
 deploy/homeserver/scripts/check-victoria*
