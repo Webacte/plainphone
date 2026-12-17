@@ -53,6 +53,12 @@ object HomeModel {
         fixed: Set<String> = emptySet(),
         /** Apps Android needs whatever the rules say (dialer, camera, clock, Settings ...). */
         core: Set<String> = emptySet(),
+        /**
+         * Packages kept installed and reachable for Android (emergency dialer fallback) but omitted
+         * from this launcher only — e.g. the system dialer while Plainphone holds ROLE_DIALER.
+         * Never passed to Device Owner hide; roles and call protections stay unchanged.
+         */
+        launcherHidden: Set<String> = emptySet(),
         minutesLeft: Map<String, Int> = emptyMap(),
         /** Sorts the app names the way the user's language does (Danish: ... Z Æ Ø Å). */
         locale: Locale = Locale.getDefault(),
@@ -70,6 +76,7 @@ object HomeModel {
         val visible = apps
             .asSequence()
             .filter { it.component !in fixed }
+            .filter { it.packageName !in launcherHidden }
             .filter {
                 when {
                     open -> it.packageName in core || it.packageName !in rules!!.blockedApps

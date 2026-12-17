@@ -6,6 +6,7 @@ import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.activity.compose.BackHandler
@@ -253,7 +254,36 @@ class HomeActivity : ComponentActivity() {
 
     private fun install(pkg: String) {
         // Strong mode applies the lock first (network for DNS): off the main thread.
-        Executors.newSingleThreadExecutor().execute { InstallWindow.open(applicationContext, pkg) }
+        // Start Play on the UI thread with this Activity so Android allows the launch.
+        Executors.newSingleThreadExecutor().execute {
+            val prepared = InstallWindow.prepare(applicationContext, pkg)
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                val result = when {
+                    prepared != InstallWindow.OpenResult.OPENED -> prepared
+                    InstallWindow.current(this) != pkg -> {
+                        InstallWindow.abandonFailedWindow(applicationContext, pkg)
+                        InstallWindow.OpenResult.OPEN_FAILED
+                    }
+                    InstallWindow.launchPlay(this, pkg) -> InstallWindow.OpenResult.OPENED
+                    else -> {
+                        InstallWindow.abandonFailedWindow(applicationContext, pkg)
+                        InstallWindow.OpenResult.PLAY_UNAVAILABLE
+                    }
+                }
+                if (result == InstallWindow.OpenResult.OPENED) return@runOnUiThread
+                val message = when (result) {
+                    InstallWindow.OpenResult.DAILY_LIMIT -> R.string.maintenance_install_limit
+                    InstallWindow.OpenResult.UNAVAILABLE -> R.string.maintenance_install_unavailable
+                    InstallWindow.OpenResult.BATTERY_EXEMPTION_NEEDED -> R.string.maintenance_install_battery
+                    InstallWindow.OpenResult.MAINTENANCE_ACTIVE -> R.string.maintenance_install_still_unlocked
+                    InstallWindow.OpenResult.PLAY_UNAVAILABLE -> R.string.maintenance_install_play_unavailable
+                    InstallWindow.OpenResult.OPEN_FAILED, InstallWindow.OpenResult.OPENED ->
+                        R.string.maintenance_install_open_failed
+                }
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     @Composable

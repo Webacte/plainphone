@@ -117,6 +117,20 @@ class HomeModelTest {
     }
 
     @Test
+    fun `system dialer can be omitted from the launcher without leaving core`() {
+        val dialer = app("com.android.dialer", "Phone")
+        val s = HomeModel.build(
+            apps + dialer,
+            rules(),
+            mondayMorning,
+            core = core + "com.android.dialer",
+            launcherHidden = setOf("com.android.dialer"),
+        )
+        assertThat(s.all.map { it.packageName }).doesNotContain("com.android.dialer")
+        assertThat(s.all.map { it.packageName }).contains("com.android.camera")
+    }
+
+    @Test
     fun `time left shows next to the app`() {
         val s = HomeModel.build(apps, rules(), mondayMorning, minutesLeft = mapOf("com.spotify.music" to 25))
         assertThat(s.all.first { it.label == "Spotify" }.minutesLeft).isEqualTo(25)

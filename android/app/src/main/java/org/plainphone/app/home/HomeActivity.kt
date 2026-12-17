@@ -242,6 +242,15 @@ class HomeActivity : ComponentActivity() {
             }
             val rules = SyncStore(context).rules()
             val own = context.packageName
+            // System dialer stays installed for emergency fallback, but hide its launcher icon
+            // while Plainphone is the phone app — avoids a duplicate that asks to become default.
+            val launcherHidden = buildSet {
+                if (context.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_DIALER) == true) {
+                    runCatching {
+                        context.getSystemService(android.telecom.TelecomManager::class.java)?.systemDialerPackage
+                    }.getOrNull()?.takeIf { it.isNotEmpty() && it != own }?.let(::add)
+                }
+            }
             val state = HomeModel.build(
                 apps = apps,
                 rules = rules,
@@ -250,6 +259,7 @@ class HomeActivity : ComponentActivity() {
                 fixed = setOf("$own/$PHONE", "$own/$MESSAGES"),
                 // The same core apps light mode lets through, plus Plainphone itself (its status screen).
                 core = corePackages(context) + own,
+                launcherHidden = launcherHidden,
                 minutesLeft = runCatching { HomeTimeLimits.source(context, apps.map { it.packageName }) }.getOrDefault(emptyMap()),
             )
             // The clock follows the phone (automatic time zone), like the status bar; schedules use the rules' zone.
