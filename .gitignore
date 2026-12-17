@@ -34,3 +34,16 @@ site/.screenshots-tmp/
 # Turborepo local cache
 .turbo/
 load-results/
+
+# Local lab / homeserver ops (never publish secrets or device dumps)
+tmp-breezy/
+deploy/homeserver/remote.env
+deploy/homeserver/*.tgz
+deploy/homeserver/scripts/check-victoria*
+deploy/crdroid-spesn-prep/rom/
+deploy/crdroid-spesn-prep/recovery/
+deploy/crdroid-spesn-prep/gapps/
+deploy/crdroid-spesn-prep/xiaomi-stock/
+deploy/crdroid-spesn-prep/logs/
+deploy/crdroid-spesn-prep/tools/*.exe
+*.apk
