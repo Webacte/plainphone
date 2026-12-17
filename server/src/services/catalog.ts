@@ -50,8 +50,16 @@ export const catalogFile = z
       if (seen.has(a.packageName)) issue.addIssue({ code: "custom", path: ["apps", i], message: "duplicate package" });
       seen.add(a.packageName);
       if (!ids.has(a.category)) issue.addIssue({ code: "custom", path: ["apps", i, "category"], message: "unknown category" });
-      if (a.source !== PLAY_URL + a.packageName) {
-        issue.addIssue({ code: "custom", path: ["apps", i, "source"], message: "source must be the Play page of the package" });
+      const play = PLAY_URL + a.packageName;
+      // Sideload catalog apps (e.g. Breezy Weather): official GitHub Releases page is allowed.
+      // Child InstallWindow still only opens Play; parent installs those APKs separately.
+      const githubReleases = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/?$/i.test(a.source);
+      if (a.source !== play && !githubReleases) {
+        issue.addIssue({
+          code: "custom",
+          path: ["apps", i, "source"],
+          message: "source must be the Play page of the package (or a GitHub Releases URL)",
+        });
       }
     });
   });

@@ -214,13 +214,13 @@
       "playTitle": "Organic Maps・Offline Map & GPS"
     },
     {
-      "packageName": "fr.meteo",
-      "name": "Météo-France",
+      "packageName": "org.breezyweather",
+      "name": "Breezy Weather",
       "category": "everyday",
       "starter": false,
-      "source": "https://play.google.com/store/apps/details?id=fr.meteo",
-      "verifiedAt": "2026-12-15",
-      "playTitle": "Météo-France"
+      "source": "https://play.google.com/store/apps/details?id=org.breezyweather",
+      "verifiedAt": "2026-12-17",
+      "playTitle": "Breezy Weather"
     },
     {
       "packageName": "com.whatsapp",
