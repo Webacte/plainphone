@@ -22,6 +22,8 @@
     <string name="maintenance_install_account_failed">Impossible d’ajouter un compte Google. Essaie « Autoriser les comptes brièvement », ou utilise le déverrouillage maintenance.</string>
     <string name="maintenance_allow_accounts">Autoriser les comptes brièvement</string>
     <string name="maintenance_install_open_failed">Impossible d’ouvrir la fenêtre d’installation. Réessaie.</string>
+    <string name="maintenance_install_still_unlocked">Le déverrouillage maintenance est encore actif. Applique d’abord le verrouillage, puis réessaie Installer.</string>
+    <string name="maintenance_install_play_unavailable">Le Play Store ne s’ouvre pas sur ce téléphone. Vérifie qu’il est bien installé, puis réessaie.</string>
     <plurals name="maintenance_wait">
         <item quantity="one">Trop d’essais. Réessaie dans %1$d seconde.</item>
         <item quantity="other">Trop d’essais. Réessaie dans %1$d secondes.</item>

@@ -15,6 +15,15 @@
     <string name="contacts_all">Contacts</string>
     <string name="contacts_empty_title">No contacts yet</string>
     <string name="contacts_not_now">Not available right now because of a rule.</string>
+    <string name="contacts_propose">Propose a contact</string>
+    <string name="contacts_propose_hint">Ask your parents to approve a name and number. You can call and text them only after they say yes.</string>
+    <string name="contacts_propose_send">Send request</string>
+    <string name="contacts_propose_sent">Request sent to your parents.</string>
+    <string name="contacts_propose_invalid">That is not a phone number. Use the country code, for example +33.</string>
+    <string name="contacts_propose_already">That number is already approved, or a request for it is already waiting.</string>
+    <string name="contacts_propose_too_many">Too many open requests. Wait for an answer first.</string>
+    <string name="contacts_propose_failed">Could not send the request. Try again.</string>
+    <string name="contacts_propose_view_requests">See my requests</string>
 
     <string name="history_loading">Loading…</string>
     <string name="recents_empty_hint">Calls you make and get show up here.</string>

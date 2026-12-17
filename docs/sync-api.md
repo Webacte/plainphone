@@ -313,7 +313,8 @@ A phone that rebooted before reporting sends a null age.
 
 Spec 4 and 5: the person with the phone can ask for something the parents then approve or
 decline. The phone lists its requests under **My requests** and can approve a waiting one with the
-parent PIN ([bedtime.md](bedtime.md)); asking from the phone is not built yet, the server side is.
+parent PIN ([bedtime.md](bedtime.md)). The child can also create a contact request from the Contacts
+tab (**Propose a contact** → `POST /device/requests` kind `contact`).
 
 - `POST /api/device/requests` with `{ "kind": "app", "packageName": "com.spotify.music" }` or
   `{ "kind": "contact", "name": "Gran", "number": "+4512345678" }`.

@@ -14,6 +14,15 @@
     <string name="contacts_all">Kontakte</string>
     <string name="contacts_empty_title">Noch keine Kontakte</string>
     <string name="contacts_not_now">Wegen einer Regel gerade nicht erreichbar.</string>
+    <string name="contacts_propose">Kontakt vorschlagen</string>
+    <string name="contacts_propose_hint">Bitte deine Eltern, einen Namen und eine Nummer freizugeben. Anrufen und schreiben geht erst danach.</string>
+    <string name="contacts_propose_send">Anfrage senden</string>
+    <string name="contacts_propose_sent">Anfrage an deine Eltern gesendet.</string>
+    <string name="contacts_propose_invalid">Das ist keine Telefonnummer. Nutze die Ländervorwahl, z. B. +49.</string>
+    <string name="contacts_propose_already">Diese Nummer ist schon freigegeben, oder eine Anfrage wartet schon.</string>
+    <string name="contacts_propose_too_many">Zu viele offene Anfragen. Warte zuerst auf eine Antwort.</string>
+    <string name="contacts_propose_failed">Anfrage konnte nicht gesendet werden. Bitte erneut versuchen.</string>
+    <string name="contacts_propose_view_requests">Meine Anfragen anzeigen</string>
 
     <string name="history_loading">Wird geladen …</string>
     <string name="recents_empty_hint">Anrufe, die du machst und bekommst, erscheinen hier.</string>

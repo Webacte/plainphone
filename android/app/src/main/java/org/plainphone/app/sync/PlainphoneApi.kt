@@ -59,6 +59,13 @@ interface SyncApi {
     /** The phone's own requests: open ones and answers from the last 30 days (`GET /device/requests`). */
     fun phoneRequests(token: String): List<PhoneRequest> = emptyList()
     /**
+     * Asks the parents to approve a contact (`POST /device/requests` kind `contact`). Returns the new
+     * request (201) or the open one that already asks for the same number (200). Throws [HttpError]
+     * for 409 (already approved), 429 (too many open), and other refusals.
+     */
+    fun askContact(token: String, name: String, number: String): PhoneRequest =
+        throw IOException("asking for a contact unavailable")
+    /**
      * Tells the server that a parent approved [requestId] on the phone with the PIN
      * (`POST /device/requests/{id}/approve-on-phone`). The request as it stands now, or null when there
      * is nothing to report any more (the server does not know it, or this is not a child phone).
@@ -848,6 +855,23 @@ class PlainphoneApi private constructor(
             emptyList()
         }
         return moreTime + list
+    }
+
+    override fun askContact(token: String, name: String, number: String): PhoneRequest {
+        val body = JSONObject()
+            .put("kind", "contact")
+            .put("name", name.trim().take(60))
+            .put("number", number.trim())
+        // Safe to repeat: the server returns the open request for the same number.
+        val r = call("POST", "/device/requests", token, body, replayable = true)
+        if (r.status != 200 && r.status != 201) throw HttpError(r.status, r.body)
+        return try {
+            PhoneRequest.parse(JSONObject(r.body))
+        } catch (e: JSONException) {
+            throw IOException("Invalid contact request response", e)
+        } catch (e: IllegalArgumentException) {
+            throw IOException("Invalid contact request response", e)
+        }
     }
 
     override fun reportApprovedOnPhone(token: String, requestId: String): PhoneRequest? {

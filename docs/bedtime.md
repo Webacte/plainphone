@@ -135,5 +135,6 @@ default true) and `decided_via` on `phone_requests` and `more_time_requests`.
 
 - Other apps' sounds without Do Not Disturb access (see above).
 - The phone cannot know that it is in the bedroom. The recommendation is advice.
-- Creating app and contact requests from the phone is not part of this change. The API exists
+- Creating app requests from the phone is not part of this change. Contact requests can be created
+  from the Contacts tab (**Propose a contact**). The app-request API exists
   ([sync-api.md](sync-api.md)); the requests screen lists what exists and offers the PIN approval.

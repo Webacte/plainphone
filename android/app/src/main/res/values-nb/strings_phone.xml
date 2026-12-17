@@ -14,6 +14,15 @@
     <string name="contacts_all">Kontakter</string>
     <string name="contacts_empty_title">Ingen kontakter ennå</string>
     <string name="contacts_not_now">Kan ikke nås akkurat nå på grunn av en regel.</string>
+    <string name="contacts_propose">Foreslå en kontakt</string>
+    <string name="contacts_propose_hint">Be foreldrene dine om å godkjenne et navn og nummer. Du kan ringe og sende melding først når de sier ja.</string>
+    <string name="contacts_propose_send">Send forespørsel</string>
+    <string name="contacts_propose_sent">Forespørsel sendt til foreldrene dine.</string>
+    <string name="contacts_propose_invalid">Det er ikke et telefonnummer. Bruk landskode, for eksempel +47.</string>
+    <string name="contacts_propose_already">Nummeret er allerede godkjent, eller en forespørsel venter allerede.</string>
+    <string name="contacts_propose_too_many">For mange åpne forespørsler. Vent på et svar først.</string>
+    <string name="contacts_propose_failed">Kunne ikke sende forespørselen. Prøv igjen.</string>
+    <string name="contacts_propose_view_requests">Se forespørslene mine</string>
 
     <string name="history_loading">Henter …</string>
     <string name="recents_empty_hint">Anrop du ringer og får, vises her.</string>

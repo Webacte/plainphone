@@ -16,9 +16,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,8 +42,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -53,7 +58,9 @@ import org.plainphone.app.contacts.DeviceContacts
 import org.plainphone.app.contacts.Direction
 import org.plainphone.app.contacts.PhoneNumbers
 import org.plainphone.app.contacts.contactPolicy
+import org.plainphone.app.requests.RequestsActivity
 import org.plainphone.app.sos.HoldAction
+import org.plainphone.app.sync.HttpError
 import org.plainphone.app.sync.PlainphoneApi
 import org.plainphone.app.sync.Sync
 import org.plainphone.app.sync.SyncScheduler
@@ -108,6 +115,16 @@ internal fun ContactsScreen(
     var busy by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<Int?>(null) }
     var emergencyHint by remember { mutableStateOf(false) }
+    var proposing by remember { mutableStateOf(false) }
+    var proposeName by remember { mutableStateOf("") }
+    var proposeNumber by remember { mutableStateOf("") }
+    var proposeError by remember { mutableStateOf<String?>(null) }
+    var proposeOk by remember { mutableStateOf<String?>(null) }
+    val proposeInvalid = stringResource(R.string.contacts_propose_invalid)
+    val proposeSent = stringResource(R.string.contacts_propose_sent)
+    val proposeAlready = stringResource(R.string.contacts_propose_already)
+    val proposeTooMany = stringResource(R.string.contacts_propose_too_many)
+    val proposeFailed = stringResource(R.string.contacts_propose_failed)
 
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
         missed?.let { m ->
@@ -251,11 +268,101 @@ internal fun ContactsScreen(
             }
         }
         if (rules.childProfile) item {
-            Footnote(stringResource(if (rules.suggestDeviceContacts) R.string.contacts_child_sharing else R.string.contacts_child_sharing_off))
-            if (!canRead && rules.suggestDeviceContacts) TextButton(
-                onClick = { permission.launch(Manifest.permission.READ_CONTACTS) },
-                modifier = Modifier.padding(horizontal = 12.dp),
-            ) { Text(stringResource(R.string.contacts_read_permission)) }
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!proposing) {
+                    OutlinedButton(
+                        onClick = {
+                            proposing = true
+                            proposeError = null
+                            proposeOk = null
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) { Text(stringResource(R.string.contacts_propose)) }
+                } else {
+                    Text(stringResource(R.string.contacts_propose_hint), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        value = proposeName,
+                        onValueChange = { proposeName = it.take(60); proposeError = null; proposeOk = null },
+                        label = { Text(stringResource(R.string.contacts_admin_name)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = proposeNumber,
+                        onValueChange = { proposeNumber = it; proposeError = null; proposeOk = null },
+                        label = { Text(stringResource(R.string.contacts_admin_number)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        supportingText = {
+                            Text(proposeError ?: proposeOk ?: stringResource(R.string.contacts_admin_number_help))
+                        },
+                        isError = proposeError != null,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            enabled = !busy && proposeName.isNotBlank() && proposeNumber.isNotBlank(),
+                            onClick = {
+                                val normalized = PhoneNumbers.normalize(proposeNumber, rules.country)
+                                if (normalized == null) {
+                                    proposeError = proposeInvalid
+                                    return@Button
+                                }
+                                busy = true
+                                proposeError = null
+                                proposeOk = null
+                                scope.launch {
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            val store = SyncStore(context)
+                                            val token = checkNotNull(store.deviceToken())
+                                            val request = PlainphoneApi(ConfigStore(context).load().serverUrl, context)
+                                                .askContact(token, proposeName.trim(), normalized)
+                                            if (request.pending) {
+                                                store.openRequests = (store.openRequests + 1).coerceAtLeast(1)
+                                            }
+                                        }
+                                        proposeOk = proposeSent
+                                        proposeName = ""
+                                        proposeNumber = ""
+                                    } catch (e: kotlinx.coroutines.CancellationException) {
+                                        throw e
+                                    } catch (e: HttpError) {
+                                        proposeError = when (e.status) {
+                                            409 -> proposeAlready
+                                            429 -> proposeTooMany
+                                            else -> proposeFailed
+                                        }
+                                    } catch (_: IOException) {
+                                        proposeError = proposeFailed
+                                    } catch (_: Exception) {
+                                        proposeError = proposeFailed
+                                    } finally {
+                                        busy = false
+                                    }
+                                }
+                            },
+                        ) { Text(stringResource(R.string.contacts_propose_send)) }
+                        TextButton(
+                            enabled = !busy,
+                            onClick = {
+                                proposing = false
+                                proposeError = null
+                                proposeOk = null
+                            },
+                        ) { Text(stringResource(R.string.requests_pin_cancel)) }
+                    }
+                    if (proposeOk != null) {
+                        TextButton(onClick = { context.startActivity(RequestsActivity.intent(context)) }) {
+                            Text(stringResource(R.string.contacts_propose_view_requests))
+                        }
+                    }
+                }
+                Footnote(stringResource(if (rules.suggestDeviceContacts) R.string.contacts_child_sharing else R.string.contacts_child_sharing_off))
+                if (!canRead && rules.suggestDeviceContacts) TextButton(
+                    onClick = { permission.launch(Manifest.permission.READ_CONTACTS) },
+                ) { Text(stringResource(R.string.contacts_read_permission)) }
+            }
         }
         if (!rules.selfProfile && rules.enforced) item { Footnote(stringResource(R.string.contacts_footnote)) }
     }

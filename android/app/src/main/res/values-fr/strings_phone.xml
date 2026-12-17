@@ -15,6 +15,15 @@
     <string name="contacts_all">Contacts</string>
     <string name="contacts_empty_title">Pas encore de contacts</string>
     <string name="contacts_not_now">Pas disponible pour le moment à cause d’une règle.</string>
+    <string name="contacts_propose">Proposer un contact</string>
+    <string name="contacts_propose_hint">Demande à tes parents d’approuver un nom et un numéro. Tu ne pourras les appeler et leur écrire qu’après leur accord.</string>
+    <string name="contacts_propose_send">Envoyer la demande</string>
+    <string name="contacts_propose_sent">Demande envoyée à tes parents.</string>
+    <string name="contacts_propose_invalid">Ce n’est pas un numéro de téléphone. Utilise l’indicatif, par exemple +33.</string>
+    <string name="contacts_propose_already">Ce numéro est déjà approuvé, ou une demande pour lui est déjà en attente.</string>
+    <string name="contacts_propose_too_many">Trop de demandes ouvertes. Attends une réponse d’abord.</string>
+    <string name="contacts_propose_failed">Impossible d’envoyer la demande. Réessaie.</string>
+    <string name="contacts_propose_view_requests">Voir mes demandes</string>
 
     <string name="history_loading">Chargement…</string>
     <string name="recents_empty_hint">Les appels que tu passes et reçois apparaissent ici.</string>

@@ -24,6 +24,8 @@
     <string name="maintenance_install_account_failed">Could not add a Google account. Try “Allow accounts briefly”, or use maintenance unlock.</string>
     <string name="maintenance_allow_accounts">Allow accounts briefly</string>
     <string name="maintenance_install_open_failed">Could not open the install window. Try again.</string>
+    <string name="maintenance_install_still_unlocked">Maintenance unlock is still active. Apply the lock first, then try Install again.</string>
+    <string name="maintenance_install_play_unavailable">The Play Store could not be opened on this phone. Check that Play is installed, then try again.</string>
     <plurals name="maintenance_wait">
         <item quantity="one">Too many attempts. Try again in %1$d second.</item>
         <item quantity="other">Too many attempts. Try again in %1$d seconds.</item>

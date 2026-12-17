@@ -14,6 +14,15 @@
     <string name="contacts_all">Kontakter</string>
     <string name="contacts_empty_title">Inga kontakter än</string>
     <string name="contacts_not_now">Går inte att nå just nu på grund av en regel.</string>
+    <string name="contacts_propose">Föreslå en kontakt</string>
+    <string name="contacts_propose_hint">Be dina föräldrar godkänna ett namn och nummer. Du kan ringa och sms:a först när de säger ja.</string>
+    <string name="contacts_propose_send">Skicka förfrågan</string>
+    <string name="contacts_propose_sent">Förfrågan skickad till dina föräldrar.</string>
+    <string name="contacts_propose_invalid">Det är inte ett telefonnummer. Använd landskod, till exempel +46.</string>
+    <string name="contacts_propose_already">Numret är redan godkänt, eller en förfrågan väntar redan.</string>
+    <string name="contacts_propose_too_many">För många öppna förfrågningar. Vänta på svar först.</string>
+    <string name="contacts_propose_failed">Kunde inte skicka förfrågan. Försök igen.</string>
+    <string name="contacts_propose_view_requests">Se mina förfrågningar</string>
 
     <string name="history_loading">Hämtar …</string>
     <string name="recents_empty_hint">Samtal som du ringer och tar emot visas här.</string>
