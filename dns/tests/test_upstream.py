@@ -20,8 +20,9 @@ import urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from ppdns import config, dot  # noqa: E402
-from tests.fake_upstream import FALLBACK, HOSTS, MAIN, address_for  # noqa: E402
-from tests.test_e2e import DOMAIN, PORT, SERVER, api, ask, eventually, opens, resolves  # noqa: E402
+from ppdns.adguard import AdGuard  # noqa: E402
+from tests.fake_upstream import FALLBACK, HOSTS, MAIN, RETIRED, address_for  # noqa: E402
+from tests.test_e2e import ADGUARD, DOMAIN, PORT, SERVER, api, ask, eventually, resolves  # noqa: E402
 
 CONTROL = os.environ.get("PPDNS_TEST_UPSTREAM", "")
 
@@ -37,7 +38,7 @@ def state() -> dict:
 
 
 def modes(**by_group: str) -> None:
-    """modes(main="stall"): the two upstreams stall, the fallback works. Forgets the queries so far."""
+    """modes(main="stall"): the main upstream stalls, the fallback works. Forgets the queries so far."""
     wanted = {h: by_group.get("main", "ok") for h in MAIN} | {h: by_group.get("fallback", "ok") for h in FALLBACK}
     set_modes(wanted)
 
@@ -87,24 +88,30 @@ class UpstreamTest(unittest.TestCase):
         self.assertTrue(ask(self.phone, name).blocked)
         self.assertEqual(asked(name), set())
 
-    def test_one_silent_upstream_does_not_stop_the_answers(self):
-        silent = MAIN[1]
-        set_modes({silent: "stall"})
-        for _ in range(40):  # AdGuard chooses between the two at random
-            name = fresh()
-            self.assertTrue(opens(self.phone, name, 40), name)
-            if silent in asked(name):
-                self.assertEqual(ask(self.phone, name).a, [address_for(name)])
-                return
-        self.fail(f"{silent} was never asked")
+    @unittest.skipUnless(ADGUARD, "requires admin access to the disposable test stack")
+    def test_an_old_install_has_lost_its_closed_upstream(self):
+        """run-stack.sh starts it with Mullvad in the config, as an install from before November 2026."""
+        admin = AdGuard(ADGUARD, "admin", os.environ["PPDNS_ADGUARD_PASSWORD"])
+        current = admin.dns_config()
+        self.assertEqual(current["upstream_dns"], [f"https://{host}/dns-query" for host in MAIN])
+        self.assertEqual(current["fallback_dns"], [f"https://{host}/dns-query" for host in FALLBACK])
+        self.assertEqual(current["upstream_mode"], "load_balance")
+        self.assertEqual(current["upstream_timeout"], config.UPSTREAM_TIMEOUT)
+        for _ in range(10):
+            started = time.monotonic()
+            self.assertTrue(resolves(ask(self.phone, fresh())))
+            self.assertLess(time.monotonic() - started, 5)
+        self.assertEqual([q for q in state()["queries"] if q["host"] in RETIRED], [])
 
-    def test_the_fallback_answers_when_both_main_upstreams_are_silent(self):
+    def test_the_fallback_answers_when_the_main_upstream_is_silent(self):
         modes(main="stall")
         name = fresh()
         started = time.monotonic()
         answer = self._patient(name)
-        print(f"answered after {time.monotonic() - started:.0f} s ... ", end="", file=sys.stderr, flush=True)
+        waited = time.monotonic() - started
+        print(f"answered after {waited:.1f} s ... ", end="", file=sys.stderr, flush=True)
         self.assertTrue(answer is not None and resolves(answer), answer)
+        self.assertLess(waited, 10, "the fallback came too late")
         self.assertIn(FALLBACK[0], asked(name))
 
     def test_without_any_upstream_there_is_no_made_up_answer(self):
@@ -135,6 +142,7 @@ class ConfigTest(unittest.TestCase):
                "PPDNS_ADGUARD_PASSWORD_HASH": "$2y$10$x"}
         text = config.render_adguard_yaml(config.Settings.from_env(env))
         servers = text.split("  upstream_dns:\n", 1)[1].split("  upstream_mode:", 1)[0]
+        self.assertIn(f"\n  upstream_timeout: {config.UPSTREAM_TIMEOUT}s\n", text)
         self.assertEqual(re.findall(r"- (\w+://\S+)", servers), [f"https://{host}/dns-query" for host in HOSTS])
 
 
