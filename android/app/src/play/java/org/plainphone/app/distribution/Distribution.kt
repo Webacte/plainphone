@@ -37,6 +37,15 @@ object Distribution {
             decline = R.string.disclosure_not_now,
             declined = R.string.disclosure_guard_declined,
             readAgain = R.string.disclosure_read_again,
+            // 2: names the AccessibilityService API and the data collected (Google Play, 8 December 2026).
+            version = 2,
+            updated = PermissionDisclosure.Updated(
+                notice = R.string.disclosure_guard_updated,
+                off = R.string.disclosure_guard_off,
+                read = R.string.disclosure_guard_updated_read,
+                declined = R.string.disclosure_guard_declined_off,
+                back = R.string.disclosure_guard_back,
+            ),
         )
         LightSetup.Step.LOCATION -> PermissionDisclosure(
             title = R.string.disclosure_location_title,
@@ -48,6 +57,20 @@ object Distribution {
         )
         else -> null
     }
+
+    /** Play counts the list of apps and app use as sensitive: a yes of its own before either is collected or sent. */
+    val APP_DATA: AppDataDisclosure? = AppDataDisclosure(
+        title = R.string.app_data_title,
+        body = R.string.app_data_body,
+        agree = R.string.app_data_agree,
+        decline = R.string.disclosure_not_now,
+        notice = R.string.app_data_notice,
+        read = R.string.app_data_read,
+        on = R.string.app_data_on,
+        stop = R.string.app_data_stop,
+        off = R.string.app_data_off,
+        weeklySummaryOff = R.string.app_data_weekly_summary_off,
+    )
 
     /** Shows or removes the notice that Plainphone looks after this phone. */
     fun onStateChanged(context: Context) = MonitoringNotice.update(context)

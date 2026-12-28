@@ -86,7 +86,7 @@ object LightSetup {
             context.getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
         Step.LOCATION -> context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED &&
             context.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
-        Step.GUARD -> Protections.isGuardEnabled(context)
+        Step.GUARD -> Protections.isGuardOn(context)
         Step.ALWAYS_ON -> LightFilter.method(context) == FilterMethod.PRIVATE_DNS ||
             org.plainphone.app.light.vpn.PlainphoneVpnService.isAlwaysOn(context)
         Step.PAIR -> SyncStore(context).let { store ->
@@ -150,12 +150,48 @@ object LightSetup {
         edit.apply()
     }
 
-    /** The user said yes on the step's disclosure screen (Play edition, Distribution.disclosure). Cleared on release. */
-    fun disclosureAgreed(context: Context, step: Step) = prefs(context).getBoolean("disclosure_${step.name}", false)
+    /**
+     * The user said yes to the current text on the step's disclosure screen (Play edition,
+     * Distribution.disclosure). Cleared on release.
+     */
+    fun disclosureAgreed(context: Context, step: Step): Boolean {
+        val disclosure = Distribution.disclosure(step) ?: return true
+        return agreedVersion(context, step) >= disclosure.version && !disclosureDeclined(context, step)
+    }
+
+    /** The version of the text the user said yes to, or 0. Up to 0.1.22 a yes was stored without one: it was to version 1. */
+    private fun agreedVersion(context: Context, step: Step): Int = prefs(context).let {
+        it.getInt("disclosureVersion_${step.name}", if (it.getBoolean("disclosure_${step.name}", false)) 1 else 0)
+    }
+
+    /**
+     * Whether the guard may do anything. In the Play edition only after a yes on this phone to the text
+     * as it reads now, also after an update that brought a new text, and when someone switches the guard
+     * on in Android's settings without seeing the disclosure.
+     */
+    fun guardAllowed(context: Context): Boolean =
+        Distribution.disclosure(Step.GUARD)?.updated == null || disclosureAgreed(context, Step.GUARD)
 
     fun agreeToDisclosure(context: Context, step: Step) {
-        prefs(context).edit().putBoolean("disclosure_${step.name}", true).apply()
+        val disclosure = Distribution.disclosure(step) ?: return
+        prefs(context).edit().putInt("disclosureVersion_${step.name}", disclosure.version)
+            .remove("disclosureDeclined_${step.name}").apply()
     }
+
+    /**
+     * Not now. A guard that is on goes off, also with a yes to an earlier text, and stays off after a
+     * restart: [GuardService] switches itself off again if Android starts it before there is a yes.
+     */
+    @SuppressLint("ApplySharedPref") // The phone can restart right after the answer.
+    fun declineDisclosure(context: Context, step: Step) {
+        if (Distribution.disclosure(step)?.updated == null) return
+        prefs(context).edit().putBoolean("disclosureDeclined_${step.name}", true).commit()
+        if (step == Step.GUARD) GuardService.disable()
+    }
+
+    /** The last answer was Not now, and nobody has said yes since. */
+    fun disclosureDeclined(context: Context, step: Step): Boolean =
+        Distribution.disclosure(step)?.updated != null && prefs(context).getBoolean("disclosureDeclined_${step.name}", false)
 
     fun batteryMaker(): Int? = when (Build.MANUFACTURER.lowercase(java.util.Locale.ROOT)) {
         "oneplus" -> R.string.light_battery_oneplus

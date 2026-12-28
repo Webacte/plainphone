@@ -138,7 +138,7 @@ class GuardService : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
-        if (LightRelease.isReleased(this)) {
+        if (switchedOff()) {
             disableSelf()
             return
         }
@@ -175,9 +175,12 @@ class GuardService : AccessibilityService() {
         }
     }
 
+    /** Plainphone was released, or there is no yes to the guard's disclosure (Play edition). */
+    private fun switchedOff() = LightRelease.isReleased(this) || !LightSetup.guardAllowed(this)
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val e = event ?: return
-        if (Mode.isStrong(this) || LightRelease.isReleased(this)) {
+        if (Mode.isStrong(this) || switchedOff()) {
             cancelSettingsChecks()
             updateEventTypes(watchContent = false)
             return
@@ -315,10 +318,10 @@ class GuardService : AccessibilityService() {
     }
 
     private fun canGuardSettings() =
-        !Mode.isStrong(this) && !LightRelease.isReleased(this) && !Lock.isInMaintenanceWindow(this) && LightSetup.isComplete(this)
+        !Mode.isStrong(this) && !switchedOff() && !Lock.isInMaintenanceWindow(this) && LightSetup.isComplete(this)
 
     private fun canGuardApps() =
-        !Mode.isStrong(this) && !LightRelease.isReleased(this) && !Lock.isInMaintenanceWindow(this)
+        !Mode.isStrong(this) && !switchedOff() && !Lock.isInMaintenanceWindow(this)
 
     private fun isInteractive(): Boolean =
         getSystemService(PowerManager::class.java)?.isInteractive == true
@@ -901,7 +904,7 @@ class GuardService : AccessibilityService() {
             }.getOrElse { e -> "guard: unreadable (${e.javaClass.simpleName})" }
         } ?: "guard: not running"
 
-        /** Maintenance: the service switches itself off (Android 7+). False when it is not running. */
+        /** The service switches itself off (Android 7+), also in Android's settings. False when it is not running. */
         fun disable(): Boolean {
             val service = instance?.get() ?: return false
             service.disableSelf()

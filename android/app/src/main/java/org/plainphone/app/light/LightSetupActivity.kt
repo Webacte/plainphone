@@ -134,11 +134,16 @@ class LightSetupActivity : ComponentActivity() {
             PlainphoneTheme {
                 @Suppress("UNUSED_EXPRESSION") refresh // recompose after every return from Settings
                 val link = pendingLink
-                val step = LightSetup.next(this)
+                // From the line on Today: the text itself, also when an earlier step needs repairing.
+                val readGuardText = intent.getBooleanExtra(GUARD_DISCLOSURE, false) && LightSetup.isComplete(this) &&
+                    !LightSetup.disclosureAgreed(this, LightSetup.Step.GUARD)
+                val step = if (readGuardText) LightSetup.Step.GUARD else LightSetup.next(this)
                 if (LightSetup.profile(this) == null && !LightSetup.isComplete(this)) {
                     AudienceScreen()
                 } else if (link != null) {
                     key(link) { ConfirmLink(link) }
+                } else if (askAboutAppData(step)) {
+                    AppDataScreen(checkNotNull(Distribution.APP_DATA)) { refresh++ }
                 } else if (step == null) {
                     LaunchedEffect(Unit) {
                         if (!LightRelease.isReleased(this@LightSetupActivity) && !LightSetup.isComplete(this@LightSetupActivity)) {
@@ -153,6 +158,10 @@ class LightSetupActivity : ComponentActivity() {
             }
         }
     }
+
+    /** Before pairing, so before anything could be sent. A phone in use is asked on Today instead. */
+    private fun askAboutAppData(step: LightSetup.Step?): Boolean =
+        step != LightSetup.Step.PIN && !LightSetup.isComplete(this) && AppDataConsent.unanswered(this)
 
     @Composable
     private fun AudienceScreen() {
@@ -430,7 +439,7 @@ class LightSetupActivity : ComponentActivity() {
         PermissionRecovery.clearDone(this)
         refresh++
         if (LightSetup.profile(this) == null && !LightSetup.isComplete(this)) return
-        if (LightSetup.next(this) == null && !LightRelease.isReleased(this)) LightSetup.markComplete(this)
+        if (LightSetup.next(this) == null && !askAboutAppData(null) && !LightRelease.isReleased(this)) LightSetup.markComplete(this)
         if (SyncStore(this).isPaired && !Lock.isInMaintenanceWindow(this)) Lock.applyAsync(this, "light setup")
     }
 
@@ -444,10 +453,13 @@ class LightSetupActivity : ComponentActivity() {
     /**
      * Play edition: what the step uses and why, with an explicit yes, before Android's own screen.
      * Agree opens it at once; Not now skips an optional step and otherwise waits on this screen.
+     * Not now also switches off a guard that is on. On a phone in use it says so and leads back to Today.
      */
     @Composable
     private fun DisclosureScreen(step: LightSetup.Step, disclosure: PermissionDisclosure) {
-        val declined = disclosure.declined?.takeIf { declinedDisclosure == step }
+        val inUse = disclosure.updated?.takeIf { LightSetup.isComplete(this) }
+        val declined = (inUse?.declined ?: disclosure.declined)?.takeIf { declinedDisclosure == step }
+        val back = inUse?.back
         CalmScreen(
             eyebrow = null,
             title = stringResource(disclosure.title),
@@ -457,13 +469,24 @@ class LightSetupActivity : ComponentActivity() {
                 declinedDisclosure = null
                 if (declined == null) {
                     LightSetup.agreeToDisclosure(this, step)
-                    act(step)
+                    // Already on in Android: there is nothing to open.
+                    if (!LightSetup.isDone(this, step)) act(step)
                 }
                 refresh++
             },
-            secondary = if (declined != null) null else stringResource(disclosure.decline),
+            secondary = (if (declined != null) back else disclosure.decline)?.let { stringResource(it) },
             onSecondary = {
-                if (disclosure.declined == null) LightSetup.skip(this, step) else declinedDisclosure = step
+                when {
+                    declined != null -> {
+                        startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+                        finish()
+                    }
+                    disclosure.declined == null -> LightSetup.skip(this, step)
+                    else -> {
+                        LightSetup.declineDisclosure(this, step)
+                        declinedDisclosure = step
+                    }
+                }
                 refresh++
             },
         )
@@ -881,6 +904,10 @@ class LightSetupActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val GUARD_DISCLOSURE = "guardDisclosure"
+
         fun intent(context: Context) = Intent(context, LightSetupActivity::class.java)
+
+        fun guardDisclosure(context: Context): Intent = intent(context).putExtra(GUARD_DISCLOSURE, true)
     }
 }

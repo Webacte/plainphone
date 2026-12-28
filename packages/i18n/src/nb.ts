@@ -11,9 +11,11 @@ import { extendedNb } from "./extended";
 import { signupCapNb } from "./signup-cap";
 import { antiAbuseNb } from "./anti-abuse";
 import { statusEn } from "./status";
+import { appDataNb } from "./app-data";
 
 export const nb: Messages = {
   ...statusEn, // English until translated
+  ...appDataNb,
   ...appUpdatesNb,
   ...ageNb,
   ...billingNb,
@@ -1208,7 +1210,7 @@ export const nb: Messages = {
   "summary.range": "{from} til {to}",
   "summary.noPhones": "Det er ingen telefoner å lage oversikt over ennå.",
   "summary.screen": "Skjermtid per dag: {time} i gjennomsnitt",
-  "summary.screenNone": "Ingen skjermtid rapportert. Den rapporteres for telefoner med en tidsgrense.",
+  "summary.screenNone": "Ingen skjermtid rapportert. Den rapporteres for telefoner med en tidsgrense når de deler skjermtiden.",
   "summary.topApps": "Mest brukt: {apps}",
   "summary.requests": "Forespørsler: {asked} stilt, {answered} besvart",
   "summary.requestsNone": "Ingen forespørsler",

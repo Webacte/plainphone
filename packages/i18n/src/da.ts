@@ -10,6 +10,7 @@ import { extendedDa } from "./extended";
 import { signupCapDa } from "./signup-cap";
 import { antiAbuseDa } from "./anti-abuse";
 import { statusDa } from "./status";
+import { appDataDa } from "./app-data";
 
 // Typed as Messages: a missing or extra key is a type error.
 const filterSummary = "Webfilteret gør det mindre sandsynligt, at telefonen viser hjemmesider i de kategorier, du vælger, men noget kan stadig slippe igennem.";
@@ -19,6 +20,7 @@ const changeTiming = `Gælder, ${nextOnline}`;
 
 export const da: Messages = {
   ...statusDa,
+  ...appDataDa,
   ...appUpdatesDa,
   ...ageDa,
   ...billingDa,
@@ -1213,7 +1215,7 @@ export const da: Messages = {
   "summary.range": "{from} til {to}",
   "summary.noPhones": "Der er endnu ingen telefoner at lave en oversigt over.",
   "summary.screen": "Skærmtid pr. dag: {time} i gennemsnit",
-  "summary.screenNone": "Ingen skærmtid meldt. Den meldes for telefoner med en tidsgrænse.",
+  "summary.screenNone": "Ingen skærmtid meldt. Den meldes for telefoner med en tidsgrænse, når de deler skærmtiden.",
   "summary.topApps": "Mest brugt: {apps}",
   "summary.requests": "Anmodninger: {asked} stillet, {answered} besvaret",
   "summary.requestsNone": "Ingen anmodninger",

@@ -10,7 +10,9 @@ Plainphone has two Android apps:
 
 This page asks, for each Play policy that touches them: does Plainphone qualify, what does
 Google ask for (declaration form, video, listing text), and how likely is a rejection. It ends
-with a recommendation per app. Nothing has been submitted. The listings, Data safety answers and
+with a recommendation per app. The phone app's Play edition 0.1.22 was sent to Google on
+3 December 2026 and rejected on 8 December 2026
+([play-edition.md](play-edition.md#the-disclosures)). The listings, Data safety answers and
 declaration texts are in this folder ([README](README.md)).
 
 All policy pages below were read on **22 November 2026**. Google changes them often, so read
@@ -113,7 +115,8 @@ Risk is our own estimate of a rejection on first review if the app is submitted 
 - **Needed:** a separate disclosure screen before the guard step, with **Agree** and **Not now**
   (draft text in [permission-declarations.md](permission-declarations.md#accessibility-service)),
   and the declaration (purpose "App functionality"; personal data collected through the
-  API: "App activity, Installed apps": the guard reports minutes for apps with a time limit),
+  API: "App activity, Installed apps" and "App activity, Other actions": the list of apps comes
+  from Android's package manager and the minutes from usage access, and the guard acts on them),
   a video of the disclosure, the consent, the decline path and the guard closing an app. Text
   in [permission-declarations.md](permission-declarations.md#accessibility-service).
 - **Risk:** **high** without the separate disclosure; **medium** with it. Accessibility for
