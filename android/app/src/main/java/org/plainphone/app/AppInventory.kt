@@ -32,4 +32,20 @@ object AppInventory {
             .filter { it != ownPackage }
             .toSet()
     }
+
+    /**
+     * Packages present when an app-update window opens. Device Owner can omit hidden apps from
+     * PackageManager lists, so Play would otherwise look new when the window shows it again.
+     */
+    fun packagesOnPhone(
+        listed: Set<String>,
+        hiddenStore: Set<String>,
+        applicationHidden: Set<String>,
+        isPresent: (String) -> Boolean,
+    ): Set<String> {
+        val probed = (EXTRA_PACKAGES + PLAY_STORE).filter(isPresent)
+        return listed + hiddenStore.filter(isPresent) + applicationHidden.filter(isPresent) + probed
+    }
+
+    const val PLAY_STORE = "com.android.vending"
 }

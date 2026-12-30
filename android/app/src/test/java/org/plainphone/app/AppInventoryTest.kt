@@ -32,4 +32,17 @@ class AppInventoryTest {
         assertThat(reported).contains("com.android.calculator2")
         assertThat(reported).doesNotContain("org.lineageos.glimpse")
     }
+
+    @Test
+    fun `update window snapshot still includes hidden Play when PackageManager omitted it`() {
+        val present = setOf("com.whatsapp", "com.android.vending")
+        val snapshot = AppInventory.packagesOnPhone(
+            listed = setOf("com.whatsapp"),
+            hiddenStore = emptySet(),
+            applicationHidden = emptySet(),
+            isPresent = present::contains,
+        )
+        assertThat(snapshot).contains("com.android.vending")
+        assertThat(snapshot).contains("com.whatsapp")
+    }
 }

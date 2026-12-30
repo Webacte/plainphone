@@ -12,6 +12,7 @@ import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.Executors
 import org.plainphone.app.AndroidDeviceControls
+import org.plainphone.app.AppInventory
 import org.plainphone.app.Lock
 import org.plainphone.app.PrefsHiddenAppsStore
 import org.plainphone.app.light.Mode
@@ -366,7 +367,13 @@ object AppUpdateWindow {
             @Suppress("DEPRECATION")
             pm.getInstalledPackages(flags)
         }
-        return list.map { it.packageName }.toSet()
+        val controls = AndroidDeviceControls(context)
+        return AppInventory.packagesOnPhone(
+            listed = list.map { it.packageName }.toSet(),
+            hiddenStore = PrefsHiddenAppsStore(context).load(),
+            applicationHidden = controls.applicationHiddenPackages(),
+            isPresent = controls::isInstalled,
+        )
     }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
