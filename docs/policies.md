@@ -325,8 +325,8 @@ they share a number. Older incoming messages without sender-type information
 can be read in a thread titled with the number if there is a prior sent message
 to that reply-only helpline in the retained SMS history.
 
-France lists 119 (children in danger), 3114 (suicide prevention) and 3018
-(online bullying and abuse) for calls, and 114 for SMS. 114 is the emergency
+France lists 112, 119 (children in danger), 3114 (suicide prevention) and 3018
+(online bullying and abuse, open 9:00 to 23:00) for calls, and 114 for SMS. 114 is the emergency
 service for people who are deaf, hard of hearing or have aphasia. It asks
 questions back, so its SMS channel accepts replies. That applies only when the
 phone's country is France: in Denmark 114 is the police non-urgent number and

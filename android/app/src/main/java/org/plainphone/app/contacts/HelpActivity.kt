@@ -97,7 +97,9 @@ class HelpActivity : ComponentActivity() {
                             contentPadding = PaddingValues(20.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            val (emergency, lines) = directory.lines.partition { it.emergencySms != null }
+                            // 112 moves up into the emergency section where the country has one.
+                            val takesText = directory.lines.any { it.emergencySms != null }
+                            val (emergency, lines) = directory.lines.partition { it.emergencySms != null || (it.phone == "112" && takesText) }
                             if (emergency.isNotEmpty()) item {
                                 EmergencyHelp(
                                     emergency, onCall = ::callHelpLine, onText = ::textHelpLine,

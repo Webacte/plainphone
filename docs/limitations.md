@@ -33,8 +33,8 @@ that is not on this page is a security bug: report it privately as described in
     call to 112 replaces it. Whether Plainphone's call screen can show that text has not been checked.
   - **The USA.** Some local emergency centres take texts to 911 and others do not. A locked phone has no way
     to write to 911.
-  - **Answers from another number.** Only the number the child wrote to can answer. The services do not
-    publish which sender their answers show, so an answer from another number is blocked.
+  - **Answers from another number.** Only the number the child wrote to can answer. It is not known which
+    sender number the answers from 114, 110, 112, 113 and 999 show. An answer from another number is blocked.
 
   [Help lines](policies.md#help-lines)
 - **Voicemail** can be called only once its number is added as a contact. Visual voicemail is not

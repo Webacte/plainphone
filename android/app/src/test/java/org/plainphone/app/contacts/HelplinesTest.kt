@@ -116,7 +116,7 @@ class HelplinesTest {
     fun `French help lines take calls and only 114 takes SMS and answers`() {
         fun directory(iso: String) = Helplines.forCountry(context, PhoneNumbers.countryForIso(iso))
         val france = directory("fr")
-        assertThat(france.lines.mapNotNull { it.phone }).containsExactly("119", "3114", "3018")
+        assertThat(france.lines.mapNotNull { it.phone }).containsExactly("112", "119", "3114", "3018").inOrder()
         assertThat(france.lines.mapNotNull { it.sms }).containsExactly("114")
         assertThat(france.lines.filter { it.smsInbound == Inbound.REPLY_ONLY }.map { it.sms }).containsExactly("114")
         assertThat(france.lines.map { it.phoneInbound }.toSet()).containsExactly(Inbound.NONE)
@@ -163,6 +163,7 @@ class HelplinesTest {
     fun `Help in France offers 112 first and a text to 114 without registration`() {
         ConfigStore(context).save(PolicyConfig(countryCallingCode = "33"))
         Robolectric.buildActivity(HelpActivity::class.java).setup().use {
+            // Exactly one: 112 is in the emergency section and not repeated among the help lines.
             compose.onNodeWithText("${context.getString(R.string.help_lines_call)} 112").assertExists()
             compose.onNodeWithText("${context.getString(R.string.help_lines_sms)} 114").assertExists()
             compose.onNodeWithText(context.getString(R.string.help_emergency_sms_open)).assertExists()
