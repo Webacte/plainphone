@@ -30,6 +30,11 @@ class PolicyConfigTest {
         val config = PolicyConfig.fromExtras(extras)
         assertThat(config.dnsHost).isEqualTo("child1.dns.plainphone.org")
         assertThat(config.allowedPackages).containsAtLeast("com.spotify.music", "dk.mobilepay.android", "com.android.chrome")
+        assertThat(PolicyConfig.DEFAULT_ALLOWED_PACKAGES).containsAtLeast(
+            "com.android.calculator2",
+            "org.lineageos.glimpse",
+            "com.android.gallery3d",
+        )
         assertThat(config.frpAccountIds).containsExactly("1111", "2222")
         assertThat(config.relockMinutes).isEqualTo(10)
         assertThat(config.usesDefaultPin).isFalse()

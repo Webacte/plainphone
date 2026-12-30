@@ -45,6 +45,7 @@ import org.plainphone.app.light.LightSetup
 import org.plainphone.app.PrefsHiddenAppsStore
 import org.plainphone.app.StepResult
 import org.plainphone.app.AndroidDeviceControls
+import org.plainphone.app.AppInventory
 import org.plainphone.app.push.PhoneWake
 import org.plainphone.app.update.SelfUpdate
 import org.plainphone.app.contacts.DeviceContact
@@ -111,9 +112,16 @@ class AndroidSyncDevice(private val context: Context) : SyncDevice {
         // The maker's phone and SMS apps are never reported as core: Plainphone hides them
         // regardless of dashboard rules so it can enforce approved contacts.
         val makerTelephony = (telephony.dialers + telephony.smsApps).filterNot { it == telephony.systemDialer }.toSet()
-        // Hidden apps do not show up in the launcher query; add the ones Plainphone hid.
-        val packages = controls.launchablePackages() + PrefsHiddenAppsStore(context).load().filter(controls::isInstalled)
-        return packages.filter { it != context.packageName }.map { pkg ->
+        // Hidden apps do not show up in the launcher query. Merge the prefs store, what Device
+        // Owner still has hidden, and the usual calculator/gallery packages so a parent can allow them.
+        val packages = AppInventory.packagesToReport(
+            launchable = controls.launchablePackages(),
+            hiddenStore = PrefsHiddenAppsStore(context).load(),
+            applicationHidden = controls.applicationHiddenPackages(),
+            isInstalled = controls::isInstalled,
+            ownPackage = context.packageName,
+        )
+        return packages.map { pkg ->
             val label = runCatching {
                 val info = Compat.applicationInfo(pm, pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES)
                 pm.getApplicationLabel(info).toString()
