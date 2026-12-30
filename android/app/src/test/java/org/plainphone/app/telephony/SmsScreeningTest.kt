@@ -1,19 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.plainphone.app.telephony
 
+import android.app.Activity
 import android.app.Application
+import android.app.Notification
 import android.app.NotificationManager
 import android.app.admin.DevicePolicyManager
 import android.content.Intent
+import android.os.Looper
 import android.provider.Settings
 import android.provider.Telephony
+import android.telephony.SmsManager
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.plainphone.app.Compat
+import org.plainphone.app.ConfigStore
 import org.plainphone.app.PlainphoneAdminReceiver
+import org.plainphone.app.PolicyConfig
 import org.plainphone.app.contacts.Channel
 import org.plainphone.app.contacts.ContactPolicySources
 import org.plainphone.app.contacts.Direction
@@ -41,11 +47,12 @@ class SmsScreeningTest {
         SyncStore(context).saveRules("test", rulesJson(), System.currentTimeMillis())
     }
 
-    /** A GSM SMS-DELIVER PDU with the text "hi" from an international number. */
+    /** A GSM SMS-DELIVER PDU with the text "hi" from an international number, or a short number without "+". */
     private fun pdu(number: String): ByteArray {
         val digits = number.removePrefix("+")
+        val type = if (number.startsWith("+")) "91" else "81"
         val semiOctets = (if (digits.length % 2 == 1) "${digits}F" else digits).chunked(2).joinToString("") { it.reversed() }
-        val hex = "00" + "04" + "%02X".format(digits.length) + "91" + semiOctets + "00" + "00" + "62110221000000" + "02" + "E834"
+        val hex = "00" + "04" + "%02X".format(digits.length) + type + semiOctets + "00" + "00" + "62110221000000" + "02" + "E834"
         return hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
     }
 
@@ -93,6 +100,51 @@ class SmsScreeningTest {
         assertThat(TelephonyLog(context).sinceLastEmergencyMs()).isNotNull()
         Settings.Global.putInt(context.contentResolver, Settings.Global.BOOT_COUNT, 5)
         assertThat(TelephonyLog(context).sinceLastEmergencyMs()).isNull()
+    }
+
+    /** Texts 114 and lets the network report the result, as Android does. */
+    private fun text114(country: String, result: Int) {
+        ConfigStore(context).save(PolicyConfig(countryCallingCode = country))
+        assertThat(ContactPolicySources.get(context).rules().enforced).isTrue()
+        assertThat(SmsSender.send(context, "114", "Mon ami est blesse").allowed).isTrue()
+        val sent = shadowOf(Compat.smsManager(context)).lastSentMultipartTextMessageParams!!
+        assertThat(sent.destinationAddress).isEqualTo("114")
+        for (receipt in sent.sentIntents) {
+            context.sendOrderedBroadcast(shadowOf(receipt).savedIntent, null, null, null, result, null, null)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun storedReplies() = shadowOf(context.contentResolver).insertStatements
+        .filter { it.uri == Telephony.Sms.Inbox.CONTENT_URI }.map { it.contentValues.getAsString(Telephony.Sms.BODY) }
+
+    @Test fun `the answer from 114 reaches a child in France who texted it`() {
+        text114("33", Activity.RESULT_OK)
+        deliver("114")
+        assertThat(storedReplies()).containsExactly("hi")
+        val shown = notifications().single()
+        assertThat(shadowOf(shown).contentText.toString()).isEqualTo("hi")
+        assertThat(shown.visibility).isEqualTo(Notification.VISIBILITY_SECRET)
+        assertThat(TelephonyLog(context).blocked()).isEmpty()
+        deliver(stranger)
+        assertThat(notifications()).hasSize(1)
+    }
+
+    @Test fun `114 in France cannot text first, nor after a message that was not sent`() {
+        ConfigStore(context).save(PolicyConfig(countryCallingCode = "33"))
+        deliver("114")
+        text114("33", SmsManager.RESULT_ERROR_NO_SERVICE)
+        deliver("114")
+        assertThat(notifications()).isEmpty()
+        assertThat(storedReplies()).isEmpty()
+    }
+
+    @Test fun `114 in Denmark is not a help line, so its SMS stay blocked`() {
+        text114("45", Activity.RESULT_OK)
+        deliver("114")
+        assertThat(notifications()).isEmpty()
+        assertThat(storedReplies()).isEmpty()
+        assertThat(TelephonyLog(context).blocked().map { it.number }).contains("114")
     }
 
     @Test fun `an SMS to an approved contact is sent`() {

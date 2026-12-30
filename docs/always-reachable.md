@@ -17,7 +17,8 @@ do before.
 
 Local emergency numbers (`EmergencyNumbers.LOCAL`): Denmark 112 and 114, Sweden 112, Norway 110, 112
 and 113, Germany 110 and 112, UK 999 and 112, US 911, France 112, 15, 17, 18, 114 and 116 117 (the
-doctor on call). 112, 911 and 114 always work. The local numbers
+doctor on call, but not in every region: Paris and the rest of Île-de-France use 15, which is also on the
+list). 112, 911 and 114 always work. The local numbers
 come on top of Android's own list for the SIM, which can be empty without a SIM or with a foreign one.
 They follow where the phone is (SIM, network, QR code country), not which language it speaks. When the
 phone cannot tell where it is, every local number counts. A country it knows but that is not listed (Finland, say) adds none: Android's own list decides.
