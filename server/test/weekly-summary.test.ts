@@ -502,6 +502,10 @@ describe("summary mail", () => {
     const de = weeklySummaryMail("a@example.org", "de", "https://app.example.test", "sid", data);
     expect(de.text).toContain("Bildschirmzeit: durchschnittlich 2 h 15 min pro Tag.");
     expect(de.html).toContain("https://plainphone.org/de/privacy/");
+    const fr = weeklySummaryMail("a@example.org", "fr", "https://app.example.test", "sid", data);
+    expect(fr.html).toContain("https://plainphone.org/privacy/");
+    expect(fr.html).toContain("https://plainphone.org/");
+    expect(fr.html).not.toContain("https://plainphone.org/fr/");
   });
 
   it("has every sentence in all five languages and no blanks", () => {
