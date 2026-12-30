@@ -75,6 +75,17 @@
         "nb": "Hverdag",
         "de": "Alltag"
       }
+    },
+    {
+      "id": "stories",
+      "name": {
+        "en": "Stories",
+        "da": "Historier",
+        "fr": "Histoires",
+        "sv": "Berättelser",
+        "nb": "Historier",
+        "de": "Geschichten"
+      }
     }
   ],
   "apps": [
@@ -266,6 +277,15 @@
       "source": "https://play.google.com/store/apps/details?id=fr.francetv.pluzz",
       "verifiedAt": "2026-12-15",
       "playTitle": "france•tv : direct et replay"
+    },
+    {
+      "packageName": "fr.lunii.studio",
+      "name": "Lunii",
+      "category": "stories",
+      "starter": false,
+      "source": "https://play.google.com/store/apps/details?id=fr.lunii.studio",
+      "verifiedAt": "2026-12-30",
+      "playTitle": "Lunii"
     }
   ]
 }

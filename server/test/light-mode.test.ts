@@ -526,6 +526,7 @@ describe("app catalog", () => {
     expect(r.country).toBe("fr");
     expect(r.apps.map((a: { packageName: string }) => a.packageName)).toContain("com.amazon.mp3");
     expect(r.apps.map((a: { packageName: string }) => a.packageName)).toContain("com.IndexEducation.Pronote");
+    expect(r.apps.map((a: { packageName: string }) => a.packageName)).toContain("fr.lunii.studio");
     expect((await parent.post(`/api/phones/${phoneId}/catalog`, { packageName: "com.amazon.mp3" })).status).toBe(200);
   });
 
