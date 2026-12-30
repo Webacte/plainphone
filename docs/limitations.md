@@ -26,6 +26,17 @@ that is not on this page is a security bug: report it privately as described in
 - **MMS and group messages** are dropped while Plainphone is the SMS app, also from approved
   contacts. RCS chat is off then too, so messages fall back to SMS.
   [Contacts: not covered yet](contacts.md#not-covered-yet)
+- **Emergency SMS** works in France (114), Norway (110, 112, 113) and the UK (999), from the Help screen.
+  Norway and the UK only read texts from a phone that was registered beforehand, and Plainphone cannot see
+  whether it is. Not covered:
+  - **Sweden.** The registered SMS service to 112 closes on 16 February 2027. Real-time text in an ordinary
+    call to 112 replaces it. Whether Plainphone's call screen can show that text has not been checked.
+  - **The USA.** Some local emergency centres take texts to 911 and others do not. A locked phone has no way
+    to write to 911.
+  - **Answers from another number.** Only the number the child wrote to can answer. The services do not
+    publish which sender their answers show, so an answer from another number is blocked.
+
+  [Help lines](policies.md#help-lines)
 - **Voicemail** can be called only once its number is added as a contact. Visual voicemail is not
   handled. [Contacts: not covered yet](contacts.md#not-covered-yet)
 - **Preinstalled apps with SMS permission** (some carrier apps, sometimes the assistant) may send or

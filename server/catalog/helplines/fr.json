@@ -8,6 +8,7 @@
       "sms": "114",
       "source": "https://info.urgence114.fr/",
       "smsSource": "https://info.urgence114.fr/mode-emploi/",
+      "emergencySms": "open",
       "domains": [
         "urgence114.fr"
       ],
