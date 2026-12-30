@@ -505,7 +505,7 @@ describe("summary mail", () => {
   });
 
   it("has every sentence in all five languages and no blanks", () => {
-    for (const locale of ["en", "da", "sv", "nb", "de"] as const) {
+    for (const locale of ["en", "da", "sv", "nb", "de", "fr"] as const) {
       const quiet: SummaryData = { version: 1, phones: [{
         phoneId: "p", name: "Phone A", usage: null, requests: { asked: 0, approved: 0, rejected: 0, byKind: {} },
         changes: { total: 0, byCategory: {} }, events: { protection: 0, offline: 0, checkin: 0 },
