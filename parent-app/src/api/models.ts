@@ -110,6 +110,19 @@ export interface App {
   blockedBy?: OpenCategory;
   core: boolean;
 }
+export interface PhoneRequest {
+  id: string;
+  phoneId?: string;
+  kind: "app" | "contact";
+  packageName: string | null;
+  appLabel?: string | null;
+  name: string | null;
+  number: string | null;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+  decidedAt?: string | null;
+  decidedVia?: "parent" | "phone" | null;
+}
 export type ContactGroup = components["schemas"]["ContactGroup"];
 export type Mode = components["schemas"]["Mode"];
 export type ModeInput = components["schemas"]["ModeInput"];

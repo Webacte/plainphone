@@ -32,6 +32,7 @@ function phoneApi<T extends Omit<typeof PHONE, "lastSeenAt" | "pairedAt"> & { pa
     [`GET /phones/${phone.id}/changes`]: { body: { changes: [] } },
     [`GET /phones/${phone.id}/apps`]: { body: { apps: APPS } },
     [`GET /phones/${phone.id}/sos`]: { body: { events: [], callbackNumber: null } },
+    [`GET /phones/${phone.id}/requests`]: { body: { requests: [], recent: [] } },
     ...extra,
   });
 }
@@ -1112,5 +1113,33 @@ describe("invitations", () => {
     await renderRouter(routes, { initialUrl: "/invite" });
     await fireEvent.press(await screen.findByTestId("invite-accept"));
     expect(await screen.findByText("This invitation is expired or already used. Ask for a new one.")).toBeTruthy();
+  });
+});
+
+describe("contact requests", () => {
+  it("shows a proposed contact on the phone overview and can approve it", async () => {
+    const request = {
+      id: "33333333-3333-4333-8333-333333333333",
+      phoneId: PHONE.id,
+      kind: "contact",
+      packageName: null,
+      name: "Léa",
+      number: "+33601020304",
+      status: "pending",
+      createdAt: "2026-12-24T21:39:38Z",
+    };
+    let open = [request];
+    const api = phoneApi(PHONE, {
+      [`GET /phones/${PHONE.id}/requests`]: () => ({ body: { requests: open, recent: [] } }),
+      [`POST /phones/${PHONE.id}/requests/${request.id}/approve`]: () => {
+        open = [];
+        return { body: { status: "applied" } };
+      },
+    });
+    await renderRouter(routes, { initialUrl: at(PHONE) });
+    expect(await screen.findByTestId("contact-requests", {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText("Alma asks for")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId(`request-${request.id}-approve`));
+    await waitFor(() => expect(api.calls.some((c) => c.method === "POST" && c.path.endsWith(`/requests/${request.id}/approve`))).toBe(true));
   });
 });
