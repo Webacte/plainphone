@@ -696,14 +696,19 @@ class LightModeFlow : EmulatorFlow() {
         )
         val ringer = chosenRinger()
         assertEquals("the emulator starts with sound on", android.media.AudioManager.RINGER_MODE_NORMAL, ringer)
-        device.executeShellCommand("cmd notification set_dnd priority")
+        // The way BedtimeDnd does it. The shell can switch Do Not Disturb itself only from Android 11.
+        val notifications = context.getSystemService(NotificationManager::class.java)
+        device.executeShellCommand("cmd notification allow_dnd ${context.packageName}")
+        await("access to Do Not Disturb") { notifications.isNotificationPolicyAccessGranted }
         try {
+            notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
             await("AudioManager reporting silent under Do Not Disturb") {
                 audio.ringerMode == android.media.AudioManager.RINGER_MODE_SILENT
             }
             assertEquals("Do Not Disturb must not change the chosen ringer mode", ringer, chosenRinger())
         } finally {
-            device.executeShellCommand("cmd notification set_dnd off")
+            notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+            device.executeShellCommand("cmd notification disallow_dnd ${context.packageName}")
         }
         // Register after am instrument has restarted the app process.
         device.executeShellCommand("settings put secure enabled_accessibility_services ${context.packageName}/.light.GuardService")
