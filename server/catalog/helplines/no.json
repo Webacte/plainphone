@@ -8,7 +8,7 @@
       "sms": "112",
       "source": "https://nodsms.no/",
       "smsSource": "https://nodsms.no/howitworks",
-      "emergencySms": "register",
+      "emergencySms": "registerOnline",
       "domains": [
         "nodsms.no"
       ],
@@ -23,7 +23,7 @@
       "sms": "113",
       "source": "https://nodsms.no/",
       "smsSource": "https://nodsms.no/howitworks",
-      "emergencySms": "register",
+      "emergencySms": "registerOnline",
       "domains": [
         "nodsms.no"
       ],
@@ -38,7 +38,7 @@
       "sms": "110",
       "source": "https://nodsms.no/",
       "smsSource": "https://nodsms.no/howitworks",
-      "emergencySms": "register",
+      "emergencySms": "registerOnline",
       "domains": [
         "nodsms.no"
       ],
@@ -48,7 +48,7 @@
       }
     },
     {
-      "name": "Alarmtelefonen for barn og unge",
+      "name": "Alarmtelefonen for barn og unge (SMS 16.15-22.45)",
       "phone": "116111",
       "sms": "+4741716111",
       "source": "https://www.116111.no/",
@@ -62,7 +62,7 @@
       }
     },
     {
-      "name": "Kors på halsen (Røde Kors)",
+      "name": "Kors på halsen (Røde Kors, 14-22)",
       "phone": "80033321",
       "sms": null,
       "source": "https://www.korspahalsen.no/",

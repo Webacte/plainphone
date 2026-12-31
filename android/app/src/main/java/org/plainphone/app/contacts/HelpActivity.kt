@@ -211,7 +211,8 @@ class HelpActivity : ComponentActivity() {
 internal fun EmergencyHelp(
     lines: List<Helpline>, onCall: (String) -> Unit, onText: (String) -> Unit, onWeb: (String) -> Unit,
 ) {
-    val register = lines.any { it.emergencySms == EmergencySms.REGISTER_FIRST }
+    val online = lines.any { it.emergencySms == EmergencySms.REGISTER_ONLINE }
+    val register = online || lines.any { it.emergencySms == EmergencySms.REGISTER_FIRST }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             stringResource(R.string.help_emergency_title),
@@ -230,6 +231,7 @@ internal fun EmergencyHelp(
             modifier = Modifier.padding(top = 12.dp).semantics { heading() },
         )
         Text(stringResource(if (register) R.string.help_emergency_sms_register else R.string.help_emergency_sms_open))
+        if (online) Text(stringResource(R.string.help_emergency_register_online))
         for (site in lines.mapNotNull { it.website }.distinct()) {
             TextButton(onClick = { onWeb(site) }) {
                 Text(stringResource(if (register) R.string.help_emergency_register_web else R.string.help_lines_web))
