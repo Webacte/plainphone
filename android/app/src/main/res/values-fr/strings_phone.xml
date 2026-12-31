@@ -30,7 +30,7 @@
     <string name="message_sent_at">Envoyé %1$s</string>
     <string name="conversation_read_only_unknown">Tu peux lire ceci, mais pas répondre. Seules les personnes approuvées par tes parents peuvent t’écrire.</string>
     <string name="conversation_read_only_help">Cette conversation ne peut être que lue ici. Ouvre Lignes d’écoute pour les contacter.</string>
-    <string name="conversation_read_only_mms">Les images et les messages de groupe ne peuvent pas être affichés ni être répondus ici.</string>
+    <string name="conversation_read_only_mms">Les images et les messages de groupe ne peuvent pas s’afficher ici, et tu ne peux pas y répondre.</string>
 
     <string name="inbox_title">Famille</string>
     <string name="inbox_row_hint">Envoyer un message rapide à tes parents</string>

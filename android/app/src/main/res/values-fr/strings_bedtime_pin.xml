@@ -3,6 +3,7 @@
 <resources>
     <!-- Silent bedtime (docs/bedtime.md) -->
     <string name="channel_quiet">Coucher silencieux</string>
+    <string name="channel_emergency_reply">Réponses des numéros d’urgence</string>
     <string name="home_bedtime_silent">Le téléphone est silencieux. Seuls les parents et les lignes d’écoute sonnent.</string>
     <string name="home_bedtime_silent_why">Tout le monde dort mieux quand le téléphone est calme la nuit.</string>
     <string name="maintenance_silent_bedtime_missing">Le coucher silencieux est activé, mais Android n’a pas donné à Plainphone l’accès à Ne pas déranger. Les appels et les messages de Plainphone sont silencieux. D’autres applis peuvent encore faire du bruit.</string>

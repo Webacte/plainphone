@@ -25,5 +25,5 @@
     <string name="early_unlock_failed">Cela n’a pas fonctionné. Rien n’a été débité. Réessaie plus tard.</string>
     <string name="early_unlock_withdraw_failed">La rétractation n’a pas abouti. Réessaie dans un instant.</string>
     <string name="early_unlock_withdrawn">Rétractation effectuée. Tu récupères ton argent, et le changement garde son délai d’origine.</string>
-    <string name="early_unlock_withdraw_too_late">Le changement a déjà pris effet, le contrat ne peut plus être rétracté.</string>
+    <string name="early_unlock_withdraw_too_late">Le changement a déjà pris effet, il n’est plus possible de se rétracter du contrat.</string>
 </resources>

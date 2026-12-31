@@ -97,7 +97,7 @@ class QuickMessageFallbackTest {
         "fr" to listOf(
             "SOS de Kim : urgent (SOS discret). Position : inconnue. Envoyé via Plainphone.",
             "SOS de Kim : urgent. Position : $link. Envoyé via Plainphone.",
-            "SOS de Kim : a besoin d’aide. Position : inconnue. Envoyé via Plainphone.",
+            "SOS de Kim : a besoin d'aide. Position : inconnue. Envoyé via Plainphone.",
         ),
     )
 

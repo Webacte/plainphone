@@ -19,7 +19,7 @@
     <string name="checkin_body">Réponds avant %1$s.</string>
     <string name="checkin_body_location">Réponds avant %1$s. Si tu n’as pas répondu d’ici là, ta position est envoyée une fois à ton parent.</string>
     <string name="checkin_ok">Oui, ça va</string>
-    <string name="checkin_call">Appelez-moi</string>
+    <string name="checkin_call">Appelle-moi</string>
     <string name="checkin_notice">Réponds avant %1$s.</string>
 
     <string name="location_sent_title">Position envoyée</string>
