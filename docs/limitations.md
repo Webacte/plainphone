@@ -33,6 +33,13 @@ that is not on this page is a security bug: report it privately as described in
     call to 112 replaces it. Whether Plainphone's call screen can show that text has not been checked.
   - **The USA.** Some local emergency centres take texts to 911 and others do not. A locked phone has no way
     to write to 911.
+  - **Registering in Norway on a locked phone.** The service texts the phone first, and a locked phone drops
+    that SMS. An adult must lift the lock under Maintenance before sending the form, and keep it lifted until
+    the phone has answered `JA` and got the confirmation.
+  - **A foreign SIM in Norway.** An SMS to 110, 112 or 113 does not work from it. The service asks for
+    +47 59 555 110, +47 59 555 112 or +47 59 555 113 instead, which a parent has to approve as contacts.
+  - **Denmark.** Deaf people can text the emergency centre on a confidential number, which they get from the
+    associations for deaf and hard-of-hearing people. It is not in the list. A parent can approve it as a contact.
   - **Answers from another number.** Only the number the child wrote to can answer. It is not known which
     sender number the answers from 114, 110, 112, 113 and 999 show. An answer from another number is blocked.
 

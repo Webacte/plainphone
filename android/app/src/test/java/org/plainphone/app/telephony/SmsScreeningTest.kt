@@ -15,11 +15,14 @@ import android.provider.Telephony
 import android.telephony.SmsManager
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.plainphone.app.Compat
 import org.plainphone.app.ConfigStore
+import org.plainphone.app.Lock
 import org.plainphone.app.PlainphoneAdminReceiver
 import org.plainphone.app.PolicyConfig
 import org.plainphone.app.contacts.Channel
@@ -30,6 +33,7 @@ import org.plainphone.app.contacts.contactPolicy
 import org.plainphone.app.sos.SosDeliveryTest.SmsPartsShadow
 import org.plainphone.app.sync.SyncStore
 import org.plainphone.app.sync.rulesJson
+import org.plainphone.app.ui.canCompose
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -157,6 +161,12 @@ class SmsScreeningTest {
             deliver(sender)
             return notifications().single().channelId
         }
+        // Bedtime switches Do Not Disturb on, and then AudioManager says silent whatever the person chose.
+        val audio = context.getSystemService(AudioManager::class.java)
+        audio.ringerMode = AudioManager.RINGER_MODE_SILENT
+        fun chosenRinger(mode: Int) = Settings.Global.putInt(context.contentResolver, Settings.Global.MODE_RINGER, mode)
+        chosenRinger(AudioManager.RINGER_MODE_NORMAL)
+        assertThat(audio.ringerMode).isEqualTo(AudioManager.RINGER_MODE_SILENT)
         textEmergency("47", Activity.RESULT_OK, "113")
         assertThat(ContactPolicySources.get(context).rules().silentBedtime).isTrue()
 
@@ -175,14 +185,30 @@ class SmsScreeningTest {
         deliver("110")
         assertThat(notifications()).isEmpty()
 
-        val audio = context.getSystemService(AudioManager::class.java)
         for (muted in listOf(AudioManager.RINGER_MODE_SILENT, AudioManager.RINGER_MODE_VIBRATE)) {
-            audio.ringerMode = muted
+            chosenRinger(muted)
             assertThat(channelOf("113")).isEqualTo(CallNotifications.CHANNEL_QUIET)
         }
-        audio.ringerMode = AudioManager.RINGER_MODE_NORMAL
+        chosenRinger(AudioManager.RINGER_MODE_NORMAL)
         org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(61))
         assertThat(channelOf("113")).isEqualTo(CallNotifications.CHANNEL_QUIET)
+    }
+
+    @Test fun `a registration SMS from an unknown number is dropped on a locked phone, and can be answered while the lock is lifted`() {
+        ConfigStore(context).save(PolicyConfig(countryCallingCode = "47"))
+        deliver(stranger)
+        assertThat(notifications()).isEmpty()
+        assertThat(SmsSender.send(context, stranger, "JA").allowed).isFalse()
+
+        val lifted = CountDownLatch(1)
+        Lock.liftAsync(context) { lifted.countDown() }
+        assertThat(lifted.await(10, TimeUnit.SECONDS)).isTrue()
+        val rules = ContactPolicySources.get(context).rules()
+        assertThat(rules.enforced).isFalse()
+        deliver(stranger)
+        assertThat(notifications()).hasSize(1)
+        assertThat(SmsThread(stranger).canCompose(rules)).isTrue()
+        assertThat(SmsSender.send(context, stranger, "JA").allowed).isTrue()
     }
 
     @Test fun `114 in France cannot text first, nor after a message that was not sent`() {

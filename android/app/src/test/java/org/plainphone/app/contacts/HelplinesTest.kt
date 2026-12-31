@@ -130,7 +130,7 @@ class HelplinesTest {
     fun `an emergency SMS line answers the child, and says when it needs registration`() {
         fun lines(iso: String) = Helplines.forCountry(context, PhoneNumbers.countryForIso(iso)).lines
         fun emergency(iso: String) = lines(iso).filter { it.emergencySms != null }.associate { it.sms to it.emergencySms }
-        assertThat(emergency("no")).isEqualTo(listOf("112", "113", "110").associateWith { EmergencySms.REGISTER_FIRST })
+        assertThat(emergency("no")).isEqualTo(listOf("112", "113", "110").associateWith { EmergencySms.REGISTER_ONLINE })
         assertThat(emergency("gb")).isEqualTo(mapOf("999" to EmergencySms.REGISTER_FIRST))
         assertThat(emergency("fr")).isEqualTo(mapOf("114" to EmergencySms.OPEN))
         assertThat(emergency("dk")).isEmpty()
@@ -153,6 +153,9 @@ class HelplinesTest {
                 val warning = top(context.getString(R.string.help_emergency_sms_register))
                 val text = top("${context.getString(R.string.help_lines_sms)} $number")
                 assertThat(listOf(title, call, warning, text)).isInStrictOrder()
+                // Only Norway texts the phone first, so only there an adult must lift the lock.
+                val lift = compose.onNodeWithText(context.getString(R.string.help_emergency_register_online))
+                if (country == "47") lift.assertExists() else lift.assertDoesNotExist()
                 compose.onNodeWithText(context.getString(R.string.help_emergency_register_web)).assertExists()
                 compose.onNodeWithText(context.getString(R.string.help_emergency_sms_open)).assertDoesNotExist()
             }
