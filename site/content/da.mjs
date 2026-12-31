@@ -201,7 +201,7 @@ export default {
     description:
       "Hvad Plainphone gemmer om dig og de telefoner, du styrer, hvor længe, hvem der ellers er involveret, og hvordan du beder os rette eller slette det.",
     h1: "Privatlivspolitik",
-    updated: "Sidst opdateret 30. december 2026",
+    updated: "Sidst opdateret 31. december 2026",
     lead:
       "Plainphone gemmer så lidt som muligt, så kort tid som muligt. Her står det, hvad det betyder i praksis. Siden er skrevet for at blive læst, ikke for at skjule noget.",
     status:

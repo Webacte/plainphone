@@ -201,7 +201,7 @@ export default {
     description:
       "Vad Plainphone lagrar om dig och de telefoner du hanterar, hur länge, vilka mer som är inblandade och hur man ber oss korrigera eller radera det.",
     h1: "Integritetspolicy",
-    updated: "Senast uppdaterad 30 december 2026",
+    updated: "Senast uppdaterad 31 december 2026",
     lead:
       "Plainphone håller så lite den kan, under så kort tid som den kan. Den här sidan säger vad det betyder i praktiken. Den är skriven för att läsas, inte för att dölja saker.",
     status:

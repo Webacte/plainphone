@@ -201,7 +201,7 @@ export default {
     description:
       "Hva Plainphone lagrer om deg og telefonene du administrerer, hvor lenge, hvem andre er involvert, og hvordan du kan be oss om å rette eller slette det.",
     h1: "Personvernerklæring",
-    updated: "Sist oppdatert 30. desember 2026",
+    updated: "Sist oppdatert 31. desember 2026",
     lead:
       "Plainphone holder så lite den kan, så kort tid den kan. Denne siden sier hva det betyr i praksis. Den er skrevet for å leses, ikke for å skjule ting.",
     status:

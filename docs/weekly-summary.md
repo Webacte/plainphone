@@ -53,8 +53,8 @@ at 18:00.
 - **Push** that opens the summary page (`/summary?week=<id>`) in the dashboard or the parent app.
 - **Summary page** in the dashboard and the parent app with the last 8 weeks.
 
-The mail and the summary page are available in English, Danish, Swedish, Norwegian Bokmål and
-German. Alert pushes and mails are in all six languages too.
+The mail and the summary page are available in English, Danish, Swedish, Norwegian Bokmål,
+German and French. Alert pushes and mails are in all six languages too.
 
 ## Alert policy
 

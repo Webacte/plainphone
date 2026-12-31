@@ -201,7 +201,7 @@ export default {
     description:
       "Erfahren Sie, welche Daten Plainphone wie lange speichert, wer Zugriff hat und wie Sie Ihre Daten berichtigen oder löschen lassen können.",
     h1: "Datenschutzerklärung",
-    updated: "Zuletzt aktualisiert am 30. Dezember 2026",
+    updated: "Zuletzt aktualisiert am 31. Dezember 2026",
     lead:
       "Plainphone behält so wenig wie möglich und so kurz wie möglich. Auf dieser Seite erfahren Sie, was das in der Praxis bedeutet. Es ist geschrieben, um gelesen zu werden, und nicht, um Dinge zu verbergen.",
     status:

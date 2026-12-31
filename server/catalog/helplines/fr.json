@@ -1,0 +1,68 @@
+{
+  "country": "fr",
+  "verifiedOn": "2026-12-30",
+  "helplines": [
+    {
+      "name": "112",
+      "phone": "112",
+      "sms": null,
+      "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954",
+      "domains": [],
+      "inbound": {
+        "phone": "none"
+      }
+    },
+    {
+      "name": "119 Allô Enfance en Danger",
+      "phone": "119",
+      "sms": null,
+      "source": "https://www.allo119.gouv.fr/besoin-daide",
+      "domains": [
+        "allo119.gouv.fr"
+      ],
+      "inbound": {
+        "phone": "none"
+      }
+    },
+    {
+      "name": "Urgence 114 (sourds et malentendants)",
+      "phone": null,
+      "sms": "114",
+      "source": "https://info.urgence114.fr/",
+      "smsSource": "https://info.urgence114.fr/mode-emploi/",
+      "emergencySms": "open",
+      "domains": [
+        "urgence114.fr"
+      ],
+      "inbound": {
+        "sms": "replyOnly"
+      }
+    },
+    {
+      "name": "3114 Prévention du suicide",
+      "phone": "3114",
+      "sms": null,
+      "source": "https://3114.fr/",
+      "domains": [
+        "3114.fr"
+      ],
+      "inbound": {
+        "phone": "none"
+      }
+    },
+    {
+      "name": "3018 (e-Enfance, 9 h - 23 h)",
+      "phone": "3018",
+      "sms": null,
+      "source": "https://e-enfance.org/besoin-daide/",
+      "domains": [
+        "e-enfance.org",
+        "3018.fr"
+      ],
+      "inbound": {
+        "phone": "none"
+      }
+    }
+  ],
+  "information": []
+}

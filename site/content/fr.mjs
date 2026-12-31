@@ -201,7 +201,7 @@ export default {
     description:
       "Ce que Plainphone stocke sur vous et les téléphones que vous gérez, combien de temps, qui d’autre est impliqué, et comment nous demander de corriger ou supprimer.",
     h1: "Politique de confidentialité",
-    updated: "Dernière mise à jour le 30 décembre 2026",
+    updated: "Dernière mise à jour le 31 décembre 2026",
     lead:
       "Plainphone garde aussi peu que possible, aussi peu longtemps que possible. Cette page dit ce que cela signifie en pratique. Elle est écrite pour être lue, pas pour cacher des choses.",
     status:
@@ -287,8 +287,8 @@ export default {
         body: [
           "La localisation est un réglage par téléphone, avec quatre choix : désactivée ; seulement quand un parent appuie sur Localiser ; sur Localiser et quand « Ça va ? » reste sans réponse ; ou toujours activée, toutes les cinq minutes, pendant une durée choisie par le parent (une heure, aujourd’hui ou une semaine), après quoi elle revient toute seule à Localiser et « Ça va ? ». Le téléphone d’un enfant commence avec Localiser et « Ça va ? », pas toujours activée. Le propre téléphone d’un adulte commence avec la localisation désactivée, et l’activer est le choix du propriétaire. Un parent peut la changer à tout moment.",
           "Le téléphone est transparent. Chaque fois qu’il envoie une seule position (Localiser, ou un « Ça va ? » sans réponse), il affiche un court avis. Quand la localisation est toujours activée, le téléphone l’indique tout le temps, dans une notification et sur l’écran de Plainphone. L’enfant peut ouvrir « Que peuvent voir mes parents ? » sur le téléphone : cela explique le réglage actuel et liste chaque envoi de position des 30 derniers jours. Cette liste reste sur le téléphone.",
-          "« Ça va ? » demande à l’enfant de répondre dans un délai choisi par le parent. S’il répond, aucune position n’est envoyée. Si personne ne répond à temps, le téléphone envoie une position. « Faire sonner le téléphone » joue une alarme et vibre au plus cinq minutes ; cela n’envoie aucune position. Le serveur garde une sonnerie ou une question (horaires et réponse, et le numéro approuvé pour « Appelez-moi ») un jour après la fin, puis la supprime.",
-          "Un enfant peut envoyer un SOS avec une heure, un niveau de batterie et une position quand la localisation est activée. Les parents peuvent l’accuser réception. L’historique SOS, y compris l’accusé et la position, est supprimé après 30 jours ou quand le téléphone est retiré. Quand le serveur est injoignable, un SMS de secours peut inclure un lien de carte. Les notifications natives passent par Expo et Apple ou Google. Les coordonnées de carte ne sont envoyées à Google Maps que quand un parent ouvre le lien.",
+          "« Ça va ? » demande à l’enfant de répondre dans un délai choisi par le parent. S’il répond, aucune position n’est envoyée. Si personne ne répond à temps, le téléphone envoie une position. « Faire sonner le téléphone » joue une alarme et vibre au plus cinq minutes ; cela n’envoie aucune position. Le serveur garde une sonnerie ou une question (horaires et réponse, et le numéro approuvé pour « Appelle-moi ») un jour après la fin, puis la supprime.",
+          "Un enfant peut envoyer un SOS avec une heure, un niveau de batterie et une position quand la localisation est activée. Les parents peuvent en accuser réception. L’historique SOS, y compris l’accusé et la position, est supprimé après 30 jours ou quand le téléphone est retiré. Quand le serveur est injoignable, un SMS de secours peut inclure un lien de carte. Les notifications natives passent par Expo et Apple ou Google. Les coordonnées de carte ne sont envoyées à Google Maps que quand un parent ouvre le lien.",
           "Le serveur ne garde que la dernière position : coordonnées, précision et heure. Chaque nouvelle position remplace l’ancienne, et aucun historique n’est conservé. Désactiver la localisation, ou retirer le téléphone, supprime la position stockée.",
           "Le tableau de bord montre la position sur une carte. Les tuiles viennent d’OpenFreeMap (tiles.openfreemap.org, données OpenStreetMap), donc les charger indique à OpenFreeMap approximativement quelle zone est regardée, avec l’adresse IP du parent. La carte n’est chargée que sur la page de localisation. L’appli Plainphone Parent n’affiche aucune carte tant que le parent n’appuie pas sur Afficher la carte, puis mémorise ce choix sur cet appareil jusqu’à Masquer la carte. Pendant que la carte est affichée, l’appli récupère neuf tuiles autour de la position depuis les serveurs de tuiles de la Fondation OpenStreetMap (tile.openstreetmap.org). Chaque requête ne contient que le niveau de zoom et le numéro de tuile, ce qui réduit la position à un carré d’environ 170 m à 5 km de côté selon la précision, avec l’adresse IP du parent et le nom et la version de l’appli. Aucun détail de compte, nom ou coordonnées exactes n’est envoyé. La politique de confidentialité de la Fondation OpenStreetMap s’applique à ces requêtes (osmfoundation.org/wiki/Privacy_Policy). Si un parent choisit « Y aller » avec Google Maps ou Apple Maps, ou copie la position, les coordonnées vont à cette appli, et sa propre politique s’applique ensuite.",
         ],
@@ -306,7 +306,7 @@ export default {
               "Les réglages du filtre pour chaque téléphone (ClientID, profil, domaines autorisés et bloqués) sont gardés jusqu’au retrait du téléphone.",
             ],
           },
-          "Plainphone garde les appels, SMS et l’activité de l’écran Aide hors des rapports parents. Android peut encore garder les appels et conversations SMS récents sur le téléphone. Les recherches de domaines d’aide et de santé protégés sont exclues des statistiques du filtre.",
+          "Plainphone garde les appels et les SMS aux lignes d’écoute, ainsi que l’activité de l’écran Aide, hors des rapports aux parents. Android peut encore garder les appels et conversations SMS récents sur le téléphone. Les recherches de domaines d’aide et de santé protégés sont exclues des statistiques du filtre.",
           `Les recherches autorisées sont transmises via des connexions chiffrées à Quad9 (Suisse), avec Cloudflare en secours. Ils voient le domaine et l’adresse de notre serveur, jamais celle du téléphone, et aucune partie de l’IP du téléphone n’est transmise. Les détails techniques sont dans <a href="https://github.com/plainphone/plainphone/blob/main/docs/privacy.md">docs/privacy.md</a>.`,
         ],
       },
@@ -341,7 +341,7 @@ export default {
         title: "Ce site, cookies et stockage navigateur",
         body: [
           "plainphone.org ne pose pas de cookies et n’a pas de suivi publicitaire. Ses polices et images viennent du site lui-même. La seule chose qu’il charge depuis une autre adresse est un petit script qui compte les visites, depuis notre propre serveur stats.mahoje.dk.",
-          "Nous comptons les visites avec Umami, un programme open source que nous faisons tourner nous-mêmes sur un serveur dans l’UE (EU). Il enregistre l’adresse de la page ouverte, y compris tout tag de campagne dans le lien, le site d’où vient le visiteur, le navigateur, le système, le type d’appareil, la taille d’écran et la langue, et une localisation approximative. Le serveur utilise l’adresse IP pour estimer la localisation et distinguer les visites, mais ne la stocke pas dans la statistique. Nous ne pouvons pas voir qui vous êtes, et nous ne partageons pas les chiffres avec des annonceurs. Le site fonctionne de la même façon si vous bloquez le script ou désactivez JavaScript.",
+          "Nous comptons les visites avec Umami, un programme open source que nous faisons tourner nous-mêmes sur un serveur dans l’UE. Il enregistre l’adresse de la page ouverte, y compris tout tag de campagne dans le lien, le site d’où vient le visiteur, le navigateur, le système, le type d’appareil, la taille d’écran et la langue, et une localisation approximative. Le serveur utilise l’adresse IP pour estimer la localisation et distinguer les visites, mais ne la stocke pas dans la statistique. Nous ne pouvons pas voir qui vous êtes, et nous ne partageons pas les chiffres avec des annonceurs. Le site fonctionne de la même façon si vous bloquez le script ou désactivez JavaScript.",
           "Le site est hébergé sur Cloudflare Pages, donc Cloudflare, comme tout hébergeur web, traite votre adresse IP et l’adresse demandée quand il délivre une page. Les liens vers d’autres sites, comme GitHub, sont des liens ordinaires. Une fois que vous en suivez un, la politique de ce site s’applique.",
           "L’appli parent sur app.plainphone.org pose un cookie, pp_session. Il vous maintient connecté, n’est envoyé qu’à notre propre serveur, ne peut pas être lu par les scripts de la page (HttpOnly), n’est envoyé que sur des requêtes same-site (SameSite=Strict) et dure 60 jours au plus. Vous en avez besoin pour vous connecter, donc il n’y a pas de bannière de cookies.",
           "L’appli mémorise aussi, dans votre navigateur, votre choix de langue et, si vous activez les notifications, l’id de l’adresse de notification de cet appareil (stockage local) et, seulement pendant la connexion, où aller ensuite et un code d’invitation ou d’association (stockage de session, effacé à la fermeture de l’onglet). Un service worker garde une copie des propres fichiers de l’appli pour qu’elle s’ouvre sans réseau. Il ne stocke jamais vos données.",
@@ -505,15 +505,15 @@ export default {
       {
         title: "Réinitialiser le téléphone",
         body: [
-          "Sur un téléphone à réinitialiser, sauvegardez ce que vous voulez garder, puis choisissez Réglages → Système → Réinitialiser → Effacer toutes les données. Attendez que l’écran d’accueil apparaisse.",
+          "Sur un téléphone à réinitialiser, sauvegardez ce que vous voulez garder, puis choisissez Réglages → Système → Réinitialiser → Effacer toutes les données. Attendez que l’écran de bienvenue apparaisse.",
           "Les noms de menus varient un peu selon les marques. Si un compte Google est sur le téléphone, retirez-le d’abord (Réglages → Comptes), sinon le téléphone le demandera après la réinitialisation.",
         ],
         fig: "reset",
       },
       {
-        title: "Toucher l’écran d’accueil 6 fois",
+        title: "Toucher l’écran de bienvenue 6 fois",
         body: [
-          "Sur le premier écran d’accueil, touchez le même endroit vide 6 fois de suite, rapidement. Ne touchez pas Démarrer. Un lecteur QR s’ouvre. Sur certains téléphones, il demande d’abord de le télécharger.",
+          "Sur l’écran de bienvenue, touchez le même endroit vide 6 fois de suite, rapidement. Ne touchez pas Démarrer. Un lecteur QR s’ouvre. Sur certains téléphones, il demande d’abord de le télécharger.",
         ],
         fig: "welcome",
       },
@@ -543,7 +543,7 @@ export default {
       download: "Un écran de téléphone avec une flèche de téléchargement.",
       permissions: "Un écran de téléphone avec deux interrupteurs de réglages.",
       reset: "Un dessin de téléphone montrant une liste de réglages, avec la ligne Effacer toutes les données marquée.",
-      welcome: "Un dessin de téléphone sur son premier écran d’accueil. Six touches au même endroit vide, marquées « 6× ».",
+      welcome: "Un dessin de téléphone sur son écran de bienvenue. Six touches au même endroit vide, marquées « 6× ».",
       scan: "Deux dessins de téléphone. Sur le premier, un lecteur QR cadre un QR code. Sur le second, une liste de réseaux Wi-Fi avec un choisi.",
       dialog: "Un dessin de téléphone avec une boîte de dialogue à deux boutons, « Définir par défaut » et « Annuler ».",
     },
@@ -565,7 +565,7 @@ export default {
       ],
       [
         "Toucher 6 fois ne fait rien",
-        "Le téléphone doit être sur son tout premier écran d’accueil. Touchez un endroit au milieu, rapidement, et ne touchez pas Démarrer.",
+        "Le téléphone doit être sur son écran de bienvenue. Touchez un endroit au milieu, rapidement, et ne touchez pas Démarrer.",
       ],
     ],
     help: "Toujours bloqué·e ? <a href=\"https://github.com/plainphone/plainphone/issues\">Ouvrez une issue sur GitHub</a>.",

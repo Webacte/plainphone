@@ -321,7 +321,7 @@
     <string name="self_approval_outcome_approved">Approuvé. La nouvelle règle atteint ce téléphone dans un instant.</string>
     <string name="self_approval_outcome_declined">Refusé. Rien n’a changé.</string>
     <string name="self_approval_outcome_cancelled">Cette demande a été retirée. Rien n’a changé.</string>
-    <string name="self_approval_outcome_failed">Le changement n’a pas pu être appliqué. Demande une nouvelle demande.</string>
+    <string name="self_approval_outcome_failed">Le changement n’a pas pu être appliqué. Refais une demande.</string>
     <string name="self_approval_outcome_expired">Le code a expiré. Rien n’a été approuvé. Affiche un nouveau code pour réessayer.</string>
     <string name="setup_key_invalid">Utilise une autre adresse e-mail. Ta personne de confiance a besoin d’un foyer séparé.</string>
     <string name="setup_key_qr">Inviter par QR code</string>
@@ -347,12 +347,12 @@
     <string name="server_move_allowed">Le passage à un autre serveur est autorisé par le tableau de bord.</string>
     <string name="server_move_blocked">Le passage à un autre serveur est désactivé dans le tableau de bord.</string>
     <string name="light_private_dns_title">DNS privé</string>
-    <string name="light_private_dns_body">Copie l’adresse, puis ouvre Réglages. Dans Réseau et Internet, choisis DNS privé, sélectionne Nom d’hôte du fournisseur de DNS privé, colle l’adresse et enregistre. Dans Tailscale, désactive « Utiliser les réglages DNS Tailscale ». Les noms MagicDNS ne se résoudront plus.</string>
+    <string name="light_private_dns_body">Copie l’adresse, puis ouvre Réglages. Dans Réseau et Internet, choisis DNS privé, sélectionne Nom d’hôte du fournisseur de DNS privé, colle l’adresse et enregistre. Dans Tailscale, désactive « Use Tailscale DNS settings ». Les noms MagicDNS ne se résoudront plus.</string>
     <string name="light_private_dns_waiting">En attente de l’adresse de filtre de ton téléphone. Réessaie dans un instant.</string>
     <string name="light_private_dns_settings">Ouvrir les réglages réseau</string>
     <string name="light_private_dns_copy">Copier l’adresse du filtre</string>
     <string name="light_other_vpn">Utilises-tu un autre VPN, comme Tailscale ou un VPN professionnel ?</string>
-    <string name="light_other_vpn_tip">Le DNS privé laisse de la place à ton autre VPN. Dans Tailscale, désactive « Utiliser les réglages DNS Tailscale ». Les noms MagicDNS ne se résoudront plus.</string>
+    <string name="light_other_vpn_tip">Le DNS privé laisse de la place à ton autre VPN. Dans Tailscale, désactive « Use Tailscale DNS settings ». Les noms MagicDNS ne se résoudront plus.</string>
     <string name="light_other_vpn_yes">Oui, utiliser le DNS privé</string>
     <string name="light_other_vpn_no">Non, utiliser le VPN Plainphone</string>
     <string name="light_private_dns_reset">Plainphone a été désactivé. Dans Réseau et Internet, remets le DNS privé sur Automatique pour rétablir l’accès Internet.</string>
@@ -385,7 +385,7 @@
     <string name="sos_sms_text">SOS de %1$s : %2$s. Position : %3$s. Envoyé via Plainphone.</string>
     <string name="sos_sms_hidden">urgent (SOS discret)</string>
     <string name="sos_sms_urgent">urgent</string>
-    <string name="sos_sms_help">a besoin d’aide</string>
+    <string name="sos_sms_help">a besoin d\'aide</string>
     <string name="sos_sms_unknown_position">inconnue</string>
     <string name="setup_level_mild">Souple</string>
     <string name="setup_level_firm">Ferme</string>

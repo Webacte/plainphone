@@ -130,7 +130,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
 
   test(`${lang}: the privacy policy explains the visit statistics`, () => {
     const text = t.privacy.sections.find((s) => s.id === "cookies").body.join("\n");
-    for (const fact of ["Umami", "stats.mahoje.dk", "EU", "IP"]) assert.ok(text.includes(fact), `does not mention ${fact}`);
+    for (const fact of ["Umami", "stats.mahoje.dk", lang === "fr" ? "UE" : "EU", "IP"]) assert.ok(text.includes(fact), `does not mention ${fact}`);
     assert.ok(t.privacy.short.list[0].includes("Umami"), "the short version does not mention Umami");
     assert.ok(t.privacy.short.list[0].endsWith(NO_IP_IN_STATISTICS[lang]), "the short version must limit the IP address promise to the statistics");
   });
