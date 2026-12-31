@@ -441,7 +441,7 @@ export const ageFr: Record<keyof typeof ageEn, string> = {
   "age.applying": "Application des règles…",
   "age.applied": "Les règles partent maintenant de {preset}.",
   "age.applyWarning": "Cela règle le temps quotidien, le coucher, le temps scolaire et les catégories du filtre web. Vous pourrez modifier chacun ensuite.",
-  "age.applyWarningModes": "Ce téléphone utilise les modes, donc seules le temps quotidien et les catégories du filtre web sont réglés. Le temps scolaire et le coucher restent comme sur la page Modes.",
+  "age.applyWarningModes": "Ce téléphone utilise les modes, donc seuls le temps quotidien et les catégories du filtre web sont réglés. Le temps scolaire et le coucher restent comme sur la page Modes.",
   "age.current": "Point de départ : {preset}",
   "age.setupTitle": "Quel âge a {name} ?",
   "age.setupIntro": "Choisissez un point de départ pour les règles. Vous pourrez tout modifier plus tard, et vous pouvez passer cette étape.",

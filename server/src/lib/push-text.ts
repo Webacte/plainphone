@@ -339,7 +339,7 @@ const safety = {
   fr: (e) => ({
     here: { title: `${e.phoneName} : « Je suis là »`, body: "Le bouton sur le téléphone a été pressé." },
     ok: { title: `${e.phoneName} : « Oui, ça va »`, body: "Aucune position n’a été envoyée." },
-    call: { title: `${e.phoneName} : « Appelez-moi »`, body: "Le téléphone vous appelle maintenant." },
+    call: { title: `${e.phoneName} : « Appelle-moi »`, body: "Le téléphone vous appelle maintenant." },
     noReplyLocating: { title: `Pas de réponse de ${e.phoneName}`, body: "Le téléphone envoie sa position." },
     noReplyNoLocation: { title: `Pas de réponse de ${e.phoneName}`, body: "« Ça va ? » n’a pas reçu de réponse à temps." },
     located: { title: `Position de ${e.phoneName}`, body: "« Ça va ? » n’a pas reçu de réponse. Ouvrez l’appli pour voir où se trouve le téléphone." },

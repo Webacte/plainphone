@@ -241,9 +241,17 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:scheme="http" />
+                <data android:host="3018.fr" />
+                <data android:host="*.3018.fr" />
+                <data android:host="3114.fr" />
+                <data android:host="*.3114.fr" />
+                <data android:host="allo119.gouv.fr" />
+                <data android:host="*.allo119.gouv.fr" />
                 <data android:host="bornetelefonen.dk" />
                 <data android:host="*.bornetelefonen.dk" />
                 <data android:host="c.basechat.com" />
+                <data android:host="e-enfance.org" />
+                <data android:host="*.e-enfance.org" />
                 <data android:host="headspace.dk" />
                 <data android:host="*.headspace.dk" />
                 <data android:host="lgbt.dk" />
@@ -271,6 +279,8 @@
                 <data android:host="*.sundhed.rm.dk" />
                 <data android:host="ungekontakten.aarhus.dk" />
                 <data android:host="*.ungekontakten.aarhus.dk" />
+                <data android:host="urgence114.fr" />
+                <data android:host="*.urgence114.fr" />
             </intent-filter>
         </activity>
 

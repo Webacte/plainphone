@@ -113,6 +113,20 @@ class HelplinesTest {
     }
 
     @Test
+    fun `French help lines take calls and only 114 takes SMS and answers`() {
+        fun directory(iso: String) = Helplines.forCountry(context, PhoneNumbers.countryForIso(iso))
+        val france = directory("fr")
+        assertThat(france.lines.mapNotNull { it.phone }).containsExactly("119", "3114", "3018")
+        assertThat(france.lines.mapNotNull { it.sms }).containsExactly("114")
+        assertThat(france.lines.filter { it.smsInbound == Inbound.REPLY_ONLY }.map { it.sms }).containsExactly("114")
+        assertThat(france.lines.map { it.phoneInbound }.toSet()).containsExactly(Inbound.NONE)
+        // In Denmark 114 is the police switchboard, not a help line.
+        val denmark = PhoneNumbers.countryForIso("dk")
+        assertThat(directory("dk").contains("114", denmark)).isFalse()
+        for (number in listOf("119", "3114", "3018")) assertThat(directory("dk").contains(number, denmark)).isFalse()
+    }
+
+    @Test
     fun `reply window is local per channel and expires`() {
         var now = 100_000L
         val replies = HelpReplies(context) { now }
@@ -267,17 +281,19 @@ class HelplinesTest {
 
     @Test
     fun `catalogue links match the Android help link filter`() {
-        val directory = ContactPolicySources.get(context).rules().help
+        // Every country: a link opens Help whichever country the phone is set up for.
+        val directories = PhoneNumbers.COUNTRIES.values.map { Helplines.forCountry(context, it) }
+        assertThat(directories.flatMap { it.domains }).containsAtLeast("bornetelefonen.dk", "allo119.gouv.fr")
         fun matches(url: String): Boolean {
             val link = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
             return context.packageManager.queryIntentActivities(link, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
                 .any { it.activityInfo.name == HelpActivity::class.java.name }
         }
-        for (domain in directory.domains) {
+        for (domain in directories.flatMap { it.domains }) {
             assertThat(matches("https://$domain/help")).isTrue()
             assertThat(matches("http://www.$domain/help")).isTrue()
         }
-        for (host in directory.exactHosts) {
+        for (host in directories.flatMap { it.exactHosts }) {
             assertThat(matches("https://$host/help")).isTrue()
             assertThat(matches("https://www.$host/help")).isFalse()
         }
