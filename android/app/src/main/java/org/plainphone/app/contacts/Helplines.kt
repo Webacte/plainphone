@@ -9,6 +9,9 @@ import org.json.JSONObject
 
 enum class Inbound { NONE, REPLY_ONLY }
 
+/** An emergency service that takes SMS, and whether the phone must be registered with it first. */
+enum class EmergencySms { OPEN, REGISTER_FIRST }
+
 data class Helpline(
     val name: String,
     val phone: String?,
@@ -17,6 +20,7 @@ data class Helpline(
     val phoneInbound: Inbound = Inbound.NONE,
     val smsInbound: Inbound = Inbound.NONE,
     val smsReplyHours: Int = 24,
+    val emergencySms: EmergencySms? = null,
 )
 
 data class HelpDirectory(
@@ -92,6 +96,10 @@ object Helplines {
                         inbound("phone"),
                         inbound("sms"),
                         entry.optInt("smsReplyHours", 24).coerceIn(1, 120),
+                        // An unknown value counts as "register first": the careful text must never go missing.
+                        if (!entry.has("emergencySms")) null
+                        else if (entry.getString("emergencySms") == "open") EmergencySms.OPEN
+                        else EmergencySms.REGISTER_FIRST,
                     )
                 }
             }
