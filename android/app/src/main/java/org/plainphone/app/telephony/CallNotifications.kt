@@ -122,7 +122,11 @@ object CallNotifications {
     ) {
         createChannels(context)
         // An alarm sound ignores a muted phone. A child who muted it may be hiding, so then it stays silent.
-        val ringer = context.getSystemService(AudioManager::class.java)?.ringerMode
+        // AudioManager.ringerMode is no use here: it always says silent while Do Not Disturb is on, as at bedtime.
+        // The setting holds what the person chose. If it cannot be read, stay silent.
+        val ringer = Settings.Global.getInt(
+            context.contentResolver, Settings.Global.MODE_RINGER, AudioManager.RINGER_MODE_SILENT,
+        )
         val channel = when {
             !quiet -> CHANNEL_MESSAGES
             emergencyReply && ringer == AudioManager.RINGER_MODE_NORMAL -> CHANNEL_EMERGENCY_REPLY
